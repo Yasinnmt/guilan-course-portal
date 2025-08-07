@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-6">
+      <div class="card border-0 shadow-lg" data-aos="fade-up">
+        <div class="card-header text-center bg-gradient-primary text-white py-4">
+          <i class="bi bi-person-circle fs-1 mb-3"></i>
+          <h2 class="mb-0 fw-bold">Edit Your Profile</h2>
+          <p class="mb-0 opacity-75">Manage your account information</p>
+        </div>
+        <div class="card-body p-4 p-md-5">
+          <form method="POST" action="" class="needs-validation" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-4">
+              <div class="form-floating">
+                {{ form.email(class="form-control form-control-lg shadow-sm") }}
+                {{ form.email.label(class="form-label") }}
+                <div class="form-notch"><div class="form-notch-leading"></div><div class="form-notch-middle"></div><div class="form-notch-trailing"></div></div>
+              </div>
+              {% for error in form.email.errors %}
+                <div class="text-danger mt-2"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+              {% endfor %}
+              <div class="form-text mt-2 text-muted">
+                <i class="bi bi-info-circle me-1"></i>Your email is used for account notifications
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="form-floating">
+                {{ form.username(class="form-control form-control-lg shadow-sm") }}
+                {{ form.username.label(class="form-label") }}
+                <div class="form-notch"><div class="form-notch-leading"></div><div class="form-notch-middle"></div><div class="form-notch-trailing"></div></div>
+              </div>
+              {% for error in form.username.errors %}
+                <div class="text-danger mt-2"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+              {% endfor %}
+              <div class="form-text mt-2 text-muted">
+                <i class="bi bi-person-badge me-1"></i>Your public display name
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="form-floating">
+                {{ form.password(class="form-control form-control-lg shadow-sm") }}
+                {{ form.password.label(class="form-label") }}
+                <div class="form-notch"><div class="form-notch-leading"></div><div class="form-notch-middle"></div><div class="form-notch-trailing"></div></div>
+              </div>
+              {% for error in form.password.errors %}
+                <div class="text-danger mt-2"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+              {% endfor %}
+              <div class="form-text mt-2 text-muted">
+                <i class="bi bi-shield-lock me-1"></i>Leave blank to keep your current password
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-5">
+              <button type="submit" class="btn btn-gradient-primary btn-lg btn-shine shadow-sm">
+                <i class="bi bi-save me-2"></i>Save Changes
+              </button>
+              <a href="{{ url_for('core.index') }}" class="btn btn-outline-primary btn-lg shadow-sm">
+                <i class="bi bi-arrow-left-circle me-2"></i>Back to Dashboard
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Security Tip -->
+      <div class="card border-0 shadow mt-4 bg-light" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-body">
+          <h5 class="card-title fw-bold text-primary">
+            <i class="bi bi-shield-check text-success me-2"></i>Security Tips
+          </h5>
+          <ul class="mb-0 fw-semibold text-secondary">
+            <li>Use a strong password with at least 8 characters</li>
+            <li>Enable two-factor authentication if available</li>
+            <li>Never share your password with anyone</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  :root {
+    --brand-primary: #4e73df;
+    --brand-secondary: #224abe;
+    --brand-gradient: linear-gradient(135deg, #4e73df, #224abe);
+    --brand-shadow: rgba(78, 115, 223, 0.3);
+  }
+
+  .bg-gradient-primary {
+    background: var(--brand-gradient) !important;
+  }
+
+  .btn-gradient-primary {
+    background: var(--brand-gradient);
+    color: white;
+    border: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 15px var(--brand-shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-gradient-primary:hover {
+    background: linear-gradient(135deg, #2e4ecf, #1a2d91);
+    box-shadow: 0 12px 20px rgba(30, 60, 150, 0.6);
+    transform: translateY(-3px);
+  }
+  .btn-gradient-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 6px 12px rgba(30, 60, 150, 0.3);
+  }
+
+  .btn-shine::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transition: 0.5s;
+    z-index: 1;
+  }
+  .btn-shine:hover::before {
+    left: 100%;
+  }
+
+  .form-control:focus {
+    border-color: var(--brand-secondary);
+    box-shadow: 0 0 8px var(--brand-primary);
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: var(--brand-secondary);
+    transition: color 0.3s ease;
+  }
+  .form-control:focus ~ .form-label {
+    color: var(--brand-primary);
+  }
+
+  .form-control {
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .card {
+    border-radius: 1.75rem;
+  }
+
+  .card-header {
+    border-radius: 1.75rem 1.75rem 0 0 !important;
+  }
+
+  .text-primary {
+    color: var(--brand-primary) !important;
+  }
+
+  /* Accessibility & focus */
+  .form-control:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width: 576px) {
+    .btn-lg {
+      padding: 0.75rem 1.2rem;
+      font-size: 1rem;
+    }
+    .form-control {
+      padding: 0.85rem 1rem;
+    }
+  }
+</style>
+{% endblock %}

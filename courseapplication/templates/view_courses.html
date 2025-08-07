@@ -1,0 +1,517 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+
+{% block head %}
+<style>
+  /* --- View Courses Specific Styles --- */
+  /* Leverage base.html variables where possible */
+
+  .courses-header {
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    border-radius: 1.5rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-xl);
+    color: var(--brand-light);
+    position: relative;
+    overflow: hidden;
+    transform: translateY(0);
+    transition: var(--transition-default);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .courses-header:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-2xl);
+  }
+
+  .courses-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    transform: rotate(30deg);
+    animation: shimmer 3s infinite linear;
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: rotate(30deg) translateX(-100%);
+    }
+
+    100% {
+      transform: rotate(30deg) translateX(100%);
+    }
+  }
+
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+    padding: 1rem 0;
+  }
+
+  .course-card {
+    border-radius: 1.25rem;
+    transition: var(--transition-default);
+    position: relative;
+    transform: translateY(0);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-gradient);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(0, 0, 0, 0.03);
+  }
+
+  .course-card:hover {
+    transform: translateY(-15px) scale(1.02);
+    box-shadow: var(--shadow-2xl);
+    z-index: 10;
+  }
+
+  .course-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .course-card-header {
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .course-card-body {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .course-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    color: var(--brand-dark);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .course-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 12px;
+    transition: var(--transition-default);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .meta-item:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .meta-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .icon-code {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  }
+
+  .icon-instructor {
+    background: linear-gradient(135deg, #4834d4, #686de0);
+  }
+
+  .icon-day {
+    background: linear-gradient(135deg, #00d2d3, #54a0ff);
+  }
+
+  .icon-time {
+    background: linear-gradient(135deg, #ff9ff3, #f368e0);
+  }
+
+  .icon-seats {
+    background: linear-gradient(135deg, #1dd1a1, #10ac84);
+  }
+
+  .meta-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--brand-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .meta-value {
+    font-weight: 700;
+    color: var(--brand-dark);
+    font-size: 0.95rem;
+    margin-top: 0.25rem;
+  }
+
+  .seat-indicator {
+    width: 100%;
+    height: 8px;
+    background: #ecf0f1;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+
+  .seat-progress {
+    height: 100%;
+    border-radius: 4px;
+    transition: var(--transition-default);
+  }
+
+  .seat-progress-high {
+    background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+  }
+
+  .seat-progress-medium {
+    background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+  }
+
+  .seat-progress-low {
+    background: linear-gradient(90deg, #ff6b6b 0%, #ee5a24 100%);
+  }
+
+  .seat-count {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--brand-gray);
+  }
+
+  .course-actions {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .btn-register {
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    transition: var(--transition-button);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-register:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-register:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+  }
+
+  .btn-full {
+    background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+    color: white;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--card-gradient);
+    border-radius: 1.5rem;
+    margin: 2rem 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .empty-icon {
+    font-size: 5rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .empty-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand-dark);
+    margin-bottom: 1rem;
+  }
+
+  .empty-subtitle {
+    font-size: 1.2rem;
+    color: var(--brand-gray);
+    max-width: 600px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.05);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .pulse {
+    animation: pulse 2s infinite;
+  }
+
+  @media (max-width: 768px) {
+    .course-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .courses-header {
+      padding: 1.5rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <!-- Enhanced Header -->
+  <div class="courses-header" data-aos="fade-up">
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+      <div>
+        <h1 class="display-5 fw-bold mb-2">
+          <i class="bi bi-journal-bookmark me-3"></i>Available Courses
+        </h1>
+        <p class="lead mb-0">Explore and register for courses.</p>
+      </div>
+      <div class="text-end mt-3 mt-md-0">
+        <div class="fs-1 fw-bold">{{ courses|length }}</div>
+        <div class="opacity-75">Courses Listed</div>
+      </div>
+    </div>
+  </div>
+
+  {% if courses %}
+  <div class="course-grid" id="courseGrid">
+    {% for course in courses %}
+    <div class="course-card" data-aos="fade-up">
+      <div class="course-card-header">
+        <h3 class="course-title">
+          <i class="bi bi-journal-text me-2 text-primary"></i>{{ course.title }}
+        </h3>
+      </div>
+
+      <div class="course-card-body">
+        <div class="course-meta">
+          <div class="meta-item">
+            <div class="meta-icon icon-code">
+              <i class="bi bi-upc-scan"></i>
+            </div>
+            <div>
+              <div class="meta-label">Code</div>
+              <div class="meta-value">{{ course.code }}</div>
+            </div>
+          </div>
+
+          <div class="meta-item">
+            <div class="meta-icon icon-instructor">
+              <i class="bi bi-person-badge"></i>
+            </div>
+            <div>
+              <div class="meta-label">Instructor</div>
+              <div class="meta-value">{{ course.instructor }}</div>
+            </div>
+          </div>
+
+          <div class="meta-item">
+            <div class="meta-icon icon-day">
+              <i class="bi bi-calendar-day"></i>
+            </div>
+            <div>
+              <div class="meta-label">Day</div>
+              <div class="meta-value">{{ course.day }}</div>
+            </div>
+          </div>
+
+          <div class="meta-item">
+            <div class="meta-icon icon-prereq" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+              <i class="bi bi-bookmark-check"></i>
+            </div>
+            <div>
+              <div class="meta-label">Prerequisite</div>
+              <div class="meta-value">
+                {% if course.prerequisite_title %}
+                {{ course.prerequisite_title }}
+                {% else %}
+                None
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+
+          <div class="meta-item">
+            <div class="meta-icon icon-time">
+              <i class="bi bi-clock"></i>
+            </div>
+            <div>
+              <div class="meta-label">Time</div>
+              <div class="meta-value">{{ course.time }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="seat-info">
+          <div class="seat-indicator">
+            {% set available_seats = course.capacity - course.get_registered_students_count() %}
+            {% set seat_percentage = (available_seats / course.capacity) * 100 %}
+            <!-- The class will be set by JavaScript -->
+            <!-- <div class="seat-progress" data-seat-percentage="{{ 100 - seat_percentage }}" style="width: {{ 100 - seat_percentage }} %;"></div> -->
+          </div>
+          <div class="seat-count">
+            <span>Available: {{ available_seats }}</span>
+            <span>Total: {{ course.capacity }}</span>
+          </div>
+        </div>
+
+        <div class="course-actions">
+          {% if course.id in registered_courses %}
+          <button class="btn btn-success btn-register" disabled>
+            <i class="bi bi-check-circle-fill me-2"></i>Registered
+          </button>
+          {% elif course.is_full() %}
+          <button class="btn btn-full btn-register" disabled>
+            <i class="bi bi-x-circle-fill me-2"></i>Course Full
+          </button>
+          {% else %}
+          <form method="POST" action="{{ url_for('student.register_course', course_id=course.id) }}">
+            <button type="submit" class="btn btn-primary btn-register pulse">
+              <i class="bi bi-plus-circle me-2"></i>Register Now
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state" data-aos="fade-up">
+    <div class="empty-icon">
+      <i class="bi bi-journal-x"></i>
+    </div>
+    <h2 class="empty-title">No Courses Available</h2>
+    <p class="empty-subtitle">
+      There are currently no courses available for registration. Please check back later.
+    </p>
+    <button class="btn btn-primary btn-lg" onclick="window.location.reload()">
+      <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  // Add smooth animations and interactivity
+  document.addEventListener('DOMContentLoaded', function () {
+
+    // --- Logic to set seat progress bar color class ---
+    const seatProgressBars = document.querySelectorAll('.seat-progress[data-seat-percentage]');
+    seatProgressBars.forEach(bar => {
+      const percentage = parseFloat(bar.getAttribute('data-seat-percentage'));
+      let className = 'seat-progress-high'; // Default: plenty of seats
+
+      // Determine class based on available seat percentage
+      // Note: percentage here is (100 - available_percentage), so we check against 50/80
+      if (percentage > 80) { // Less than 20% seats available
+        className = 'seat-progress-low';
+      } else if (percentage > 50) { // Less than 50% seats available
+        className = 'seat-progress-medium';
+      }
+      // Otherwise, it remains 'seat-progress-high'
+
+      bar.classList.add(className);
+    });
+    // --- End seat progress bar logic ---
+
+    // Add AOS refresh for dynamically added content if needed
+    if (typeof AOS !== 'undefined') {
+      AOS.refresh();
+    }
+
+    // Add registration confirmation
+    const registerForms = document.querySelectorAll('form[action*="register_course"]');
+    registerForms.forEach(form => {
+      form.addEventListener('submit', function (e) {
+        const button = form.querySelector('button[type="submit"]');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-arrow-repeat spin me-2"></i>Registering...';
+        button.disabled = true;
+
+        // If the form submission fails or takes too long, re-enable the button
+        setTimeout(() => {
+          if (button.disabled) {
+            button.innerHTML = originalText;
+            button.disabled = false;
+          }
+        }, 5000);
+      });
+    });
+  });
+
+  // Add CSS for spin animation
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+{% endblock %}

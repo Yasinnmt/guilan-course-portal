@@ -1,0 +1,1451 @@
+{% extends "base.html" %}
+{% block head %}
+<style>
+    /* Premium Design Enhancements - Cohesive Color Scheme */
+    :root {
+        --premium-primary: #4361ee;      /* Vibrant Indigo */
+        --premium-secondary: #3f37c9;    /* Deep Indigo */
+        --premium-accent: #4cc9f0;       /* Bright Cyan */
+        --premium-success: #4ade80;      /* Emerald Green */
+        --premium-warning: #facc15;      /* Amber */
+        --premium-danger: #f87171;       /* Light Rose */
+        --premium-dark: #1e293b;         /* Dark Slate */
+        --premium-light: #f8fafc;        /* Light Background */
+        --premium-white: #ffffff;
+        --premium-gradient: linear-gradient(135deg, var(--premium-primary), var(--premium-secondary));
+        --premium-card-bg: rgba(255, 255, 255, 0.95);
+        --premium-glass-bg: rgba(255, 255, 255, 0.85);
+        --premium-shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        --premium-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+        --premium-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Enhanced body background */
+    body {
+        background: linear-gradient(135deg, #e0f2fe, #dbeafe, #e0f2fe) !important;
+        background-attachment: fixed;
+        position: relative;
+        overflow-x: hidden;
+        color: var(--premium-dark);
+    }
+
+    /* White navbar styling */
+    .navbar {
+        background: var(--premium-white) !important;
+        box-shadow: var(--premium-shadow);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .navbar-brand {
+        font-weight: 800;
+        font-size: 1.8rem;
+        background: var(--premium-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.04em;
+    }
+
+    .nav-link {
+        font-weight: 600;
+        position: relative;
+        padding: 0.6rem 1.2rem;
+        border-radius: 0.5rem;
+        transition: all 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+        margin: 0 0.25rem;
+        color: var(--premium-dark) !important;
+    }
+
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 0;
+        height: 3px;
+        background-color: var(--premium-accent);
+        border-radius: 10px;
+        transition: all 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+        transform: translateX(-50%);
+    }
+
+    .nav-link:hover, .nav-link:focus {
+        color: var(--premium-primary) !important;
+    }
+
+    .nav-link:hover::after, .nav-link:focus::after {
+        width: 70%;
+    }
+
+    .navbar-text {
+        font-weight: 500;
+        color: var(--premium-dark) !important;
+    }
+
+    /* Animated background elements */
+    .background-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+        overflow: hidden;
+    }
+
+    .animated-shape {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.15;
+        animation: floatAnimation 20s infinite ease-in-out;
+    }
+
+    .shape-1 {
+        width: 500px;
+        height: 500px;
+        background: var(--premium-primary);
+        top: 5%;
+        left: 5%;
+        animation-delay: 0s;
+    }
+
+    .shape-2 {
+        width: 400px;
+        height: 400px;
+        background: var(--premium-accent);
+        bottom: 10%;
+        right: 10%;
+        animation-delay: -7s;
+    }
+
+    .shape-3 {
+        width: 300px;
+        height: 300px;
+        background: var(--premium-secondary);
+        top: 50%;
+        left: 20%;
+        animation-delay: -14s;
+    }
+
+    @keyframes floatAnimation {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(-30px, -40px) rotate(5deg); }
+        50% { transform: translate(20px, -30px) rotate(-5deg); }
+        75% { transform: translate(15px, 35px) rotate(3deg); }
+    }
+
+    /* Enhanced welcome section */
+    .welcome-section {
+        position: relative;
+        overflow: hidden;
+        border-radius: 25px !important;
+        background: var(--premium-glass-bg) !important;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: var(--premium-shadow-lg);
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        max-width: 800px;
+        margin: 3rem auto;
+        padding: 3rem 2rem;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+    }
+
+    .welcome-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+        transform: rotate(30deg);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .welcome-section:hover {
+        transform: translateY(-10px) rotateX(3deg);
+        box-shadow: 0 30px 50px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Premium gradient text */
+    .premium-text {
+        background: var(--premium-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 800;
+        position: relative;
+    }
+
+    /* Enhanced feature boxes */
+    .feature-box {
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border-radius: 20px;
+        border: none;
+        box-shadow: var(--premium-shadow);
+        height: 100%;
+        background: var(--premium-glass-bg) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+        padding: 2.5rem 1.5rem;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+    }
+
+    .feature-box:hover {
+        transform: translateY(-12px) scale(1.02) rotateX(3deg);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: var(--premium-gradient);
+    }
+
+    /* Enhanced feature icons */
+    .feature-icon {
+        transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        font-size: 2.8rem;
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        padding: 22px;
+        border-radius: 50%;
+        background: var(--premium-gradient);
+        color: var(--premium-white) !important;
+        box-shadow: 0 15px 30px rgba(67, 97, 238, 0.2);
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+    }
+
+    .feature-icon::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: 0.6s;
+    }
+
+    .feature-icon:hover::before {
+        left: 100%;
+    }
+
+    .feature-icon:hover {
+        transform: scale(1.15) rotate(8deg) translateZ(20px);
+        box-shadow: 0 20px 40px rgba(67, 97, 238, 0.3);
+    }
+
+    /* Enhanced premium buttons */
+    .btn-premium {
+        position: relative;
+        overflow: hidden;
+        border: none;
+        border-radius: 50px;
+        padding: 1.1rem 2.8rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: 0.5px;
+        transition: all 0.4s ease;
+        box-shadow: 0 8px 25px rgba(67, 97, 238, 0.2);
+        background: var(--premium-gradient);
+        color: var(--premium-white) !important;
+        z-index: 1;
+    }
+
+    .btn-premium::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: 0.6s;
+        z-index: -1;
+    }
+
+    .btn-premium:hover::before {
+        left: 100%;
+    }
+
+    .btn-premium:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 12px 35px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-premium:active {
+        transform: translateY(-2px);
+    }
+
+    /* Enhanced stats section */
+    .stats-section {
+        position: relative;
+        margin: 5rem 0;
+    }
+
+    .stat-card {
+        background: var(--premium-glass-bg) !important;
+        border-radius: 20px;
+        padding: 2.8rem 1.5rem;
+        margin: 1.5rem 0;
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: var(--premium-shadow);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-10px) scale(1.03) rotateX(3deg);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: var(--premium-gradient);
+    }
+
+    .counter {
+        font-weight: 800;
+        margin-bottom: 1rem;
+        background: var(--premium-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 3.2rem;
+    }
+
+    /* Enhanced scroll to top button */
+    #scrollToTop {
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.4s ease;
+        background: var(--premium-gradient) !important;
+        border: none;
+        color: var(--premium-white) !important;
+        z-index: 1030;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #scrollToTop.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    #scrollToTop:hover {
+        transform: scale(1.15) translateY(-5px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Enhanced floating animation */
+    @keyframes premiumFloat {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(2deg); }
+    }
+
+    .premium-floating {
+        animation: premiumFloat 6s ease-in-out infinite;
+    }
+
+    /* Enhanced decorative elements */
+    .decorative-element {
+        position: absolute;
+        border-radius: 50%;
+        z-index: -1;
+        opacity: 0.1;
+        filter: blur(40px);
+        animation: pulseGlow 5s ease-in-out infinite alternate;
+    }
+
+    .element-1 {
+        width: 500px;
+        height: 500px;
+        background: var(--premium-primary);
+        top: 3%;
+        left: 1%;
+    }
+
+    .element-2 {
+        width: 400px;
+        height: 400px;
+        background: var(--premium-accent);
+        bottom: 3%;
+        right: 1%;
+    }
+
+    .element-3 {
+        width: 300px;
+        height: 300px;
+        background: var(--premium-secondary);
+        top: 45%;
+        right: 12%;
+    }
+
+    @keyframes pulseGlow {
+        0% { 
+            transform: scale(1);
+            opacity: 0.08;
+            box-shadow: 0 0 20px currentColor;
+        }
+        100% { 
+            transform: scale(1.2);
+            opacity: 0.15;
+            box-shadow: 0 0 50px currentColor;
+        }
+    }
+
+    /* Enhanced particle effect */
+    .particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .particle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(67, 97, 238, 0.4);
+        animation: floatParticle 18s linear infinite;
+        box-shadow: 0 0 12px rgba(67, 97, 238, 0.5);
+    }
+
+    @keyframes floatParticle {
+        to {
+            transform: translateY(-120px) rotate(360deg);
+            opacity: 0;
+        }
+    }
+
+    /* Enhanced testimonial section */
+    .testimonial-box {
+        border-radius: 25px !important;
+        padding: 3.5rem 2.5rem !important;
+        background: var(--premium-glass-bg) !important;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: var(--premium-shadow-lg);
+    }
+
+    /* Enhanced CTA section */
+    .cta-box {
+        border-radius: 30px !important;
+        padding: 3.5rem 2.5rem !important;
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--premium-glass-bg) !important;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: var(--premium-shadow-lg);
+    }
+
+    /* Enhanced headings */
+    h1.display-2 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--premium-dark);
+    }
+
+    h2.display-4 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--premium-dark);
+    }
+
+    h3 {
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--premium-dark);
+    }
+
+    .lead {
+        font-size: 1.25rem;
+        font-weight: 400;
+        color: var(--premium-dark);
+    }
+
+    /* Enhanced badge styling */
+    .badge-premium {
+        background: var(--premium-gradient) !important;
+        padding: 0.8rem 1.7rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        margin: 0.6rem;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        color: var(--premium-white) !important;
+    }
+
+    .badge-premium:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Enhanced FAQ accordion */
+    .accordion-button {
+        background: var(--premium-glass-bg) !important;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        font-weight: 600;
+        padding: 1.3rem 1.6rem;
+        color: var(--premium-dark) !important;
+    }
+
+    .accordion-button:not(.collapsed) {
+        background: var(--premium-gradient) !important;
+        color: var(--premium-white) !important;
+        box-shadow: none;
+    }
+
+    .accordion-body {
+        background: rgba(255, 255, 255, 0.7) !important;
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        color: var(--premium-dark);
+    }
+
+    /* Enhanced footer */
+    footer.bg-dark {
+        background: var(--premium-dark) !important;
+        color: var(--premium-light);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .footer-heading {
+        position: relative;
+        padding-bottom: 1.2rem;
+        margin-bottom: 1.7rem;
+        color: var(--premium-white);
+    }
+
+    .footer-heading::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--premium-gradient);
+        border-radius: 3px;
+    }
+
+    .social-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+        margin: 0 0.3rem;
+        color: var(--premium-white);
+    }
+
+    .social-icon:hover {
+        background: var(--premium-gradient);
+        transform: translateY(-4px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* New: Interactive course preview cards */
+    .course-preview {
+        position: relative;
+        border-radius: 15px;
+        overflow: hidden;
+        height: 200px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s ease;
+    }
+
+    .course-preview:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .course-preview-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: all 0.5s ease;
+    }
+
+    .course-preview:hover .course-preview-img {
+        transform: scale(1.1);
+    }
+
+    .course-preview-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        padding: 1.5rem 1rem 1rem;
+        color: white;
+    }
+
+    /* New: Interactive timeline */
+    .timeline {
+        position: relative;
+        max-width: 800px;
+        margin: 2rem auto;
+    }
+
+    .timeline::after {
+        content: '';
+        position: absolute;
+        width: 4px;
+        background: var(--premium-gradient);
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        margin-left: -2px;
+        border-radius: 2px;
+    }
+
+    .timeline-item {
+        padding: 10px 40px;
+        position: relative;
+        width: 50%;
+        box-sizing: border-box;
+    }
+
+    .timeline-item:nth-child(odd) {
+        left: 0;
+    }
+
+    .timeline-item:nth-child(even) {
+        left: 50%;
+    }
+
+    .timeline-content {
+        padding: 20px;
+        background: var(--premium-glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+        position: relative;
+        box-shadow: var(--premium-shadow-sm);
+    }
+
+    .timeline-content::after {
+        content: '';
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        background: var(--premium-accent);
+        border: 4px solid white;
+        top: 25px;
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+    .timeline-item:nth-child(odd) .timeline-content::after {
+        right: -24px;
+    }
+
+    .timeline-item:nth-child(even) .timeline-content::after {
+        left: -24px;
+    }
+
+    /* New: Interactive rating system */
+    .rating {
+        display: flex;
+        justify-content: center;
+        margin: 1rem 0;
+    }
+
+    .rating-star {
+        font-size: 2rem;
+        color: #ddd;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0 0.2rem;
+    }
+
+    .rating-star:hover,
+    .rating-star.active {
+        color: var(--premium-warning);
+        transform: scale(1.2);
+    }
+
+    /* New: Department showcase */
+    .department-card {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: var(--premium-shadow);
+        transition: all 0.4s ease;
+        height: 100%;
+        background: var(--premium-glass-bg);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .department-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .department-img {
+        height: 150px;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    /* New: Quick actions */
+    .quick-action-card {
+        text-align: center;
+        padding: 2rem 1rem;
+        border-radius: 15px;
+        background: var(--premium-glass-bg);
+        box-shadow: var(--premium-shadow);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .quick-action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .quick-action-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: var(--premium-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Text colors */
+    .text-premium {
+        color: var(--premium-dark) !important;
+    }
+
+    .text-premium-muted {
+        color: rgba(30, 41, 59, 0.8) !important;
+    }
+
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+        .welcome-section {
+            padding: 2.2rem 1.7rem !important;
+            margin: 2.2rem 1.2rem !important;
+        }
+        
+        .feature-box {
+            margin-bottom: 1.7rem;
+            padding: 2rem 1.2rem;
+        }
+        
+        .stat-card {
+            padding: 2.2rem 1.2rem;
+        }
+        
+        .element-1,
+        .element-2,
+        .element-3 {
+            display: none;
+        }
+        
+        .counter {
+            font-size: 2.7rem;
+        }
+        
+        h1.display-2 {
+            font-size: 2.7rem;
+        }
+        
+        h2.display-4 {
+            font-size: 2.2rem;
+        }
+        
+        .testimonial-box,
+        .cta-box {
+            padding: 2.5rem 1.7rem !important;
+        }
+        
+        .timeline::after {
+            left: 31px;
+        }
+        
+        .timeline-item {
+            width: 100%;
+            padding-left: 70px;
+            padding-right: 25px;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 0;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-content::after,
+        .timeline-item:nth-child(even) .timeline-content::after {
+            left: 15px;
+        }
+    }
+
+    /* Additional animations */
+    @keyframes glowPulse {
+        0%, 100% { 
+            box-shadow: 0 0 25px rgba(67, 97, 238, 0.15);
+        }
+        50% { 
+            box-shadow: 0 0 45px rgba(67, 97, 238, 0.3);
+        }
+    }
+
+    .glow-animation {
+        animation: glowPulse 4s ease-in-out infinite;
+    }
+</style>
+{% endblock %}
+
+{% block title %}Home - Premium Course Registration Portal{% endblock %}
+
+{% block content %}
+<!-- Animated Background Elements -->
+<div class="background-animation">
+    <div class="animated-shape shape-1"></div>
+    <div class="animated-shape shape-2"></div>
+    <div class="animated-shape shape-3"></div>
+</div>
+
+<!-- Particles container -->
+<div class="particles" id="particles"></div>
+
+<!-- Decorative background elements -->
+<div class="decorative-element element-1"></div>
+<div class="decorative-element element-2"></div>
+<div class="decorative-element element-3"></div>
+
+<!-- Welcome Section -->
+<div class="welcome-section shadow text-center premium-floating glow-animation" 
+     id="welcome" 
+     data-aos="fade-up" 
+     data-aos-duration="1200">
+    <h1 class="display-2 fw-bold mb-4">
+        Welcome to <span class="premium-text">Premium Course Portal</span>
+    </h1>
+    <p class="lead text-premium-muted mb-5" style="font-size: 1.25rem; max-width: 650px; margin: 0 auto;">
+        Experience the future of academic course management with our cutting-edge platform designed for your ultimate success.
+    </p>
+    {% if not current_user.is_authenticated %}
+    <a href="{{ url_for('users.register') }}" class="btn btn-premium px-5 py-3 shadow-lg" 
+       data-aos="zoom-in" data-aos-delay="400">
+        <i class="bi bi-rocket-takeoff me-2"></i>Get Started Now
+    </a>
+    {% else %}
+    <div class="mb-4" data-aos="fade-up" data-aos-delay="200">
+        <p class="fw-semibold text-premium" style="font-size: 1.4rem;">
+            Welcome back, <span class="premium-text">{{ current_user.username }}</span>!
+        </p>
+    </div>
+    {% if current_user.is_student() %}
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('student.view_courses') }}" 
+           class="btn btn-premium px-4 py-3 shadow me-2" 
+           data-aos="zoom-in" data-aos-delay="300">
+            <i class="bi bi-book me-2"></i>View Courses
+        </a>
+        <a href="{{ url_for('student.my_schedule') }}" 
+           class="btn btn-premium px-4 py-3 shadow" 
+           data-aos="zoom-in" data-aos-delay="400">
+            <i class="bi bi-calendar me-2"></i>My Schedule
+        </a>
+    </div>
+    {% elif current_user.is_admin() %}
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('courses.manage_courses') }}" 
+           class="btn btn-premium px-4 py-3 shadow me-2" 
+           data-aos="zoom-in" data-aos-delay="300">
+            <i class="bi bi-gear me-2"></i>Manage Courses
+        </a>
+        <a href="{{ url_for('courses.add_course') }}" 
+           class="btn btn-premium px-4 py-3 shadow" 
+           data-aos="zoom-in" data-aos-delay="400">
+            <i class="bi bi-plus-circle me-2"></i>Add Course
+        </a>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+
+<!-- Features Section -->
+<div class="container mt-5" data-aos="fade-up">
+    <h2 class="text-center mb-5 fw-bold">
+        Premium <span class="premium-text">Platform Features</span>
+    </h2>
+    <div class="row g-4 text-center">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="bg-white rounded shadow feature-box h-100">
+                <i class="bi bi-laptop feature-icon mb-4"></i>
+                <h3 class="fw-bold mb-3">Easy Access</h3>
+                <p class="text-premium-muted">Use the portal from any device at any time with our responsive design that works perfectly on desktop, tablet, and mobile.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="bg-white rounded shadow feature-box h-100">
+                <i class="bi bi-shield-lock feature-icon mb-4"></i>
+                <h3 class="fw-bold mb-3">Secure</h3>
+                <p class="text-premium-muted">Your data is protected with enterprise-level security measures including encryption, secure authentication, and regular security audits.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="bg-white rounded shadow feature-box h-100">
+                <i class="bi bi-graph-up-arrow feature-icon mb-4"></i>
+                <h3 class="fw-bold mb-3">Track Progress</h3>
+                <p class="text-premium-muted">Follow your academic journey seamlessly with real-time updates, progress tracking, and detailed analytics to help you succeed.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New: Popular Courses Preview -->
+<div class="container mt-5" data-aos="fade-up">
+    <h2 class="text-center mb-5 fw-bold">
+        Featured <span class="premium-text">Courses</span>
+    </h2>
+    <div class="row">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="course-preview">
+                <div class="position-relative overflow-hidden rounded" style="height: 200px;">
+                    <div class="bg-primary w-100 h-100 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-code-slash text-white" style="font-size: 4rem; opacity: 0.3;"></i>
+                    </div>
+                    <div class="course-preview-overlay">
+                        <h5 class="mb-1">Advanced Web Development</h5>
+                        <p class="mb-0 small">Learn modern frameworks</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="course-preview">
+                <div class="position-relative overflow-hidden rounded" style="height: 200px;">
+                    <div class="bg-success w-100 h-100 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-graph-up text-white" style="font-size: 4rem; opacity: 0.3;"></i>
+                    </div>
+                    <div class="course-preview-overlay">
+                        <h5 class="mb-1">Data Science Essentials</h5>
+                        <p class="mb-0 small">Master analytics tools</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="course-preview">
+                <div class="position-relative overflow-hidden rounded" style="height: 200px;">
+                    <div class="bg-warning w-100 h-100 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-lightbulb text-white" style="font-size: 4rem; opacity: 0.3;"></i>
+                    </div>
+                    <div class="course-preview-overlay">
+                        <h5 class="mb-1">Creative Design Thinking</h5>
+                        <p class="mb-0 small">Innovate with purpose</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Course Categories Section -->
+<div class="container mt-5" data-aos="fade-up">
+    <h2 class="text-center mb-5 fw-bold">
+        Popular <span class="premium-text">Course Categories</span>
+    </h2>
+    <div class="row g-3 justify-content-center">
+        <div class="col-auto">
+            <span class="badge badge-premium">Computer Science</span>
+        </div>
+        <div class="col-auto">
+            <span class="badge badge-premium">Business</span>
+        </div>
+        <div class="col-auto">
+            <span class="badge badge-premium">Engineering</span>
+        </div>
+        <div class="col-auto">
+            <span class="badge badge-premium">Arts & Design</span>
+        </div>
+        <div class="col-auto">
+            <span class="badge badge-premium">Health Sciences</span>
+        </div>
+    </div>
+</div>
+
+<!-- New: Academic Timeline -->
+<div class="container mt-5" data-aos="fade-up">
+    <h2 class="text-center mb-5 fw-bold">
+        Academic <span class="premium-text">Timeline</span>
+    </h2>
+    <div class="timeline">
+        <div class="timeline-item" data-aos="fade-right">
+            <div class="timeline-content">
+                <h4 class="text-premium">Registration Period</h4>
+                <p class="text-premium-muted">June 1 - June 30, 2025</p>
+                <p class="text-premium-muted small">Secure your spot for the upcoming semester</p>
+            </div>
+        </div>
+        <div class="timeline-item" data-aos="fade-left">
+            <div class="timeline-content">
+                <h4 class="text-premium">Course Add/Drop</h4>
+                <p class="text-premium-muted">August 15 - August 22, 2025</p>
+                <p class="text-premium-muted small">Finalize your course selections</p>
+            </div>
+        </div>
+        <div class="timeline-item" data-aos="fade-right">
+            <div class="timeline-content">
+                <h4 class="text-premium">Midterm Exams</h4>
+                <p class="text-premium-muted">October 15 - October 25, 2025</p>
+                <p class="text-premium-muted small">Assess your progress</p>
+            </div>
+        </div>
+        <div class="timeline-item" data-aos="fade-left">
+            <div class="timeline-content">
+                <h4 class="text-premium">Final Exams</h4>
+                <p class="text-premium-muted">December 10 - December 20, 2025</p>
+                <p class="text-premium-muted small">Complete your semester</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="container stats-section" data-aos="fade-up">
+    <div class="row g-4">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="stat-card">
+                <div class="mb-3">
+                    <i class="bi bi-people text-primary fs-1"></i>
+                </div>
+                <h2 class="counter fw-bold" data-target="1500">0</h2>
+                <p class="fs-6 text-premium-muted mb-0">Active Students</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="stat-card">
+                <div class="mb-3">
+                    <i class="bi bi-journal-text text-success fs-1"></i>
+                </div>
+                <h2 class="counter fw-bold" data-target="120">0</h2>
+                <p class="fs-6 text-premium-muted mb-0">Courses Available</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="stat-card">
+                <div class="mb-3">
+                    <i class="bi bi-emoji-smile text-warning fs-1"></i>
+                </div>
+                <h2 class="counter fw-bold" data-target="99">0</h2>
+                <p class="fs-6 text-premium-muted mb-0">Satisfaction %</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- New: Departments Showcase -->
+<div class="container mt-5" data-aos="fade-up">
+    <h2 class="text-center mb-5 fw-bold">
+        University <span class="premium-text">Departments</span>
+    </h2>
+    <div class="row g-4">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="department-card">
+                <div class="position-relative overflow-hidden rounded-top">
+                    <div class="bg-primary w-100 department-img d-flex align-items-center justify-content-center">
+                        <i class="bi bi-laptop text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h5 class="fw-bold mb-3">Computer Science</h5>
+                    <p class="text-premium-muted small">Cutting-edge technology programs preparing students for the digital future.</p>
+                    <a href="#" class="btn btn-premium btn-sm">Learn More</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="department-card">
+                <div class="position-relative overflow-hidden rounded-top">
+                    <div class="bg-success w-100 department-img d-flex align-items-center justify-content-center">
+                        <i class="bi bi-graph-up text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h5 class="fw-bold mb-3">Business Administration</h5>
+                    <p class="text-premium-muted small">Developing future leaders with innovative business education and real-world experience.</p>
+                    <a href="#" class="btn btn-premium btn-sm">Learn More</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="department-card">
+                <div class="position-relative overflow-hidden rounded-top">
+                    <div class="bg-warning w-100 department-img d-flex align-items-center justify-content-center">
+                        <i class="bi bi-lightbulb text-white" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h5 class="fw-bold mb-3">Engineering</h5>
+                    <p class="text-premium-muted small">Building tomorrow's solutions through hands-on engineering education and research.</p>
+                    <a href="#" class="btn btn-premium btn-sm">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ Section -->
+<div class="container mt-5" data-aos="fade-up">
+    <h2 class="text-center mb-5 fw-bold">
+        Frequently Asked <span class="premium-text">Questions</span>
+    </h2>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item mb-3 rounded">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button rounded" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            How do I register for courses?
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body rounded-bottom">
+                            After logging in, navigate to "Available Courses" where you can browse and register for
+                            courses. You can also view your current schedule in the "My Schedule" section.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item mb-3 rounded">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button rounded collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            What are the technical requirements?
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body rounded-bottom">
+                            Our portal works on all modern browsers (Chrome, Firefox, Safari, Edge). For the best
+                            experience, we recommend using the latest version of your preferred browser.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item mb-3 rounded">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button rounded collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            How can I contact support?
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree"
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body rounded-bottom">
+                            You can reach our support team by emailing support@courseportal.edu or calling (555)
+                            123-4567 during business hours (9 AM - 5 PM, saturday to Friday).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Testimonial Section -->
+<div class="container mt-5 mb-5" data-aos="fade-up">
+    <h2 class="text-center mb-5 fw-bold">
+        What <span class="premium-text">Students</span> Say
+    </h2>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="bg-white rounded shadow testimonial-box text-center">
+                <div class="mb-4">
+                    <i class="bi bi-quote text-primary" style="font-size: 4.5rem; opacity: 0.2;"></i>
+                </div>
+                <p class="text-premium-muted mb-4" style="font-style: italic; font-size: 1.2rem;">
+                    "This portal has completely transformed how I manage my courses. The interface is intuitive, the features are comprehensive, and it's made my academic life so much easier. I can't imagine going back to the old system!"
+                </p>
+                <div class="d-flex align-items-center justify-content-center">
+                    <div class="bg-light rounded-circle me-3"
+                         style="width: 65px; height: 65px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-person text-primary fs-3"></i>
+                    </div>
+                    <div class="text-start">
+                        <h5 class="mb-0 fw-bold text-premium">saeed belarak</h5>
+                        <p class="text-premium-muted mb-0">Computer Science Student</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="container text-center my-5" data-aos="fade-up">
+    <div class="bg-white rounded shadow cta-box">
+        <h2 class="fw-bold mb-4">Ready to Transform Your Academic Journey?</h2>
+        <p class="text-premium-muted mb-4" style="font-size: 1.25rem;">
+            Join thousands of students who are already using our premium platform to manage their academic journey.
+        </p>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('users.register') }}" class="btn btn-premium px-5 py-3 shadow-lg">
+            <i class="bi bi-stars me-2"></i>Create Account
+        </a>
+        {% else %}
+        <a href="{{ url_for('core.about') }}" class="btn btn-premium px-5 py-3">
+            <i class="bi bi-info-circle me-2"></i>Learn More About course portal Features
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Scroll to top -->
+<button id="scrollToTop" class="btn position-fixed bottom-0 end-0 m-4 shadow" 
+        aria-label="Scroll to top" title="Scroll to top">
+    <i class="bi bi-arrow-up"></i>
+</button>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Create enhanced floating particles
+    function createParticles() {
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 25; // Reduced particle count for better performance
+        
+        // Define colors as strings (actual color codes)
+        const colors = [
+            '#4361ee',  // --premium-primary
+            '#3f37c9',  // --premium-secondary
+            '#4cc9f0',  // --premium-accent
+            '#4ade80',  // --premium-success
+            '#facc15'   // --premium-warning
+        ];
+        
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            // Random properties for enhanced effect
+            const size = Math.random() * 12 + 2;
+            const posX = Math.random() * 100;
+            const posY = Math.random() * 100;
+            const animationDuration = Math.random() * 20 + 15;
+            const animationDelay = Math.random() * 10;
+            const opacity = Math.random() * 0.6 + 0.1;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${posX}%`;
+            particle.style.top = `${posY}%`;
+            particle.style.animationDuration = `${animationDuration}s`;
+            particle.style.animationDelay = `${animationDelay}s`;
+            particle.style.opacity = opacity;
+            particle.style.background = color;
+            particle.style.boxShadow = `0 0 ${size*2}px ${color}`;
+            
+            particlesContainer.appendChild(particle);
+        }
+    }
+
+    // Enhanced animated counters
+    const counters = document.querySelectorAll('.counter');
+    const animateCounters = () => {
+        counters.forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / 150;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(updateCount, 15); // Slower animation for smoother performance
+                } else {
+                    counter.innerText = target.toLocaleString();
+                }
+            };
+            updateCount();
+        });
+    };
+
+    // Intersection Observer for counters
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                counterObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    counters.forEach(counter => {
+        counterObserver.observe(counter);
+    });
+
+    // Enhanced scroll to top button visibility
+    const scrollToTopBtn = document.getElementById('scrollToTop');
+    window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 400) {
+            scrollToTopBtn.classList.add('visible');
+        } else {
+            scrollToTopBtn.classList.remove('visible');
+        }
+    });
+
+    // Smooth scroll to top
+    scrollToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+    // Interactive rating system
+    const ratingStars = document.querySelectorAll('.rating-star');
+    ratingStars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = this.getAttribute('data-rating');
+            ratingStars.forEach(s => {
+                s.classList.remove('active');
+                if (s.getAttribute('data-rating') <= rating) {
+                    s.classList.add('active');
+                }
+            });
+        });
+    });
+
+    // Initialize enhanced features
+    document.addEventListener('DOMContentLoaded', function () {
+        createParticles();
+        
+        // Add enhanced floating animation delay
+        const welcomeSection = document.querySelector('.welcome-section');
+        if (welcomeSection) {
+            welcomeSection.style.animationDelay = '1.5s';
+        }
+        
+        // Add hover effects to feature icons
+        const featureIcons = document.querySelectorAll('.feature-icon');
+        featureIcons.forEach(icon => {
+            icon.addEventListener('mouseenter', () => {
+                icon.style.transform = 'scale(1.2) rotate(12deg) translateZ(30px)';
+            });
+            
+            icon.addEventListener('mouseleave', () => {
+                icon.style.transform = 'scale(1) rotate(0deg) translateZ(0px)';
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% block footer %}
+<!-- Enhanced Premium Footer -->
+<footer class="bg-dark text-white text-center text-md-start py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-3 mb-4 mb-md-0">
+        <h5 class="footer-heading fw-bold mb-3">Premium Course Portal</h5>
+        <p class="text-premium-muted small">Your academic journey, simplified. Manage courses, track progress, and achieve your goals with our premium platform.</p>
+        <div class="d-flex justify-content-center justify-content-md-start gap-2 mt-3">
+          <a href="#" class="social-icon text-white text-decoration-none" aria-label="Facebook">
+            <i class="bi bi-facebook"></i>
+          </a>
+          <a href="#" class="social-icon text-white text-decoration-none" aria-label="Twitter">
+            <i class="bi bi-twitter"></i>
+          </a>
+          <a href="#" class="social-icon text-white text-decoration-none" aria-label="Instagram">
+            <i class="bi bi-instagram"></i>
+          </a>
+          <a href="#" class="social-icon text-white text-decoration-none" aria-label="LinkedIn">
+            <i class="bi bi-linkedin"></i>
+          </a>
+        </div>
+      </div>
+      <div class="col-md-3 mb-4 mb-md-0">
+        <h5 class="footer-heading fw-bold mb-3">Quick Links</h5>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><a href="{{ url_for('core.index') }}" class="text-white text-decoration-none">Home</a></li>
+          <li class="mb-2"><a href="{{ url_for('core.about') }}" class="text-white text-decoration-none">About</a></li>
+          <li class="mb-2"><a href="#" class="text-white text-decoration-none">Help Center</a></li>
+          <li class="mb-2"><a href="#" class="text-white text-decoration-none">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3 mb-4 mb-md-0">
+        <h5 class="footer-heading fw-bold mb-3">Resources</h5>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><a href="#" class="text-white text-decoration-none">Academic Calendar</a></li>
+          <li class="mb-2"><a href="#" class="text-white text-decoration-none">Course Catalog</a></li>
+          <li class="mb-2"><a href="#" class="text-white text-decoration-none">Student Handbook</a></li>
+          <li class="mb-2"><a href="#" class="text-white text-decoration-none">Library Access</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h5 class="footer-heading fw-bold mb-3">Contact Us</h5>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><i class="bi bi-geo-alt me-2"></i> Rasht, Manzarie St, UNI Guilan</li>
+          <li class="mb-2"><i class="bi bi-telephone me-2"></i> 0936 223 4672</li>
+          <li class="mb-2"><i class="bi bi-envelope me-2"></i> guilanUNI@gmail.com</li>
+          <li class="mb-2"><i class="bi bi-clock me-2"></i> Mon-Fri: 9AM-5PM</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="my-4 bg-white opacity-10">
+    <div class="row align-items-center">
+      <div class="col-md-6 text-center text-md-start">
+        <p class="mb-0 small">&copy; 2025 Guilan Course Portal. All rights reserved.</p>
+      </div>
+      <div class="col-md-6 text-center text-md-end">
+        <p class="mb-0 small">Designed with <i class="bi bi-heart-fill text-danger"></i> for students</p>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

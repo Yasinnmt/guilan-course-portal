@@ -1,0 +1,1093 @@
+{% extends "base.html" %}
+
+{% block title %}About - Ultimate Course Registration Portal{% endblock %}
+
+{% block head %}
+<style>
+  /* Enhanced Premium Design System */
+  :root {
+    --premium-primary: #4361ee;
+    --premium-secondary: #3f37c9;
+    --premium-accent: #4cc9f0;
+    --premium-success: #4ade80;
+    --premium-warning: #facc15;
+    --premium-danger: #f87171;
+    --premium-dark: #1e293b;
+    --premium-light: #f8fafc;
+    --premium-white: #ffffff;
+    --premium-gradient: linear-gradient(135deg, var(--premium-primary), var(--premium-secondary));
+    --premium-card-bg: rgba(255, 255, 255, 0.95);
+    --premium-glass-bg: rgba(255, 255, 255, 0.85);
+    --premium-shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    --premium-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+    --premium-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --premium-shadow-xl: 0 35px 60px -15px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Immersive Background Effects */
+  .about-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    overflow: hidden;
+  }
+
+  .about-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .about-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(67, 97, 238, 0.3);
+    animation: floatParticle 25s linear infinite;
+    box-shadow: 0 0 20px rgba(67, 97, 238, 0.4);
+  }
+
+  @keyframes floatParticle {
+    to {
+      transform: translateY(-150px) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  .about-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.1;
+    animation: floatShape 30s infinite ease-in-out;
+  }
+
+  .about-shape-1 {
+    width: 700px;
+    height: 700px;
+    background: var(--premium-primary);
+    top: 5%;
+    left: 5%;
+    animation-delay: 0s;
+  }
+
+  .about-shape-2 {
+    width: 600px;
+    height: 600px;
+    background: var(--premium-accent);
+    bottom: 10%;
+    right: 10%;
+    animation-delay: -10s;
+  }
+
+  .about-shape-3 {
+    width: 500px;
+    height: 500px;
+    background: var(--premium-secondary);
+    top: 50%;
+    left: 20%;
+    animation-delay: -20s;
+  }
+
+  @keyframes floatShape {
+
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+
+    25% {
+      transform: translate(-50px, -60px) rotate(5deg);
+    }
+
+    50% {
+      transform: translate(30px, -40px) rotate(-5deg);
+    }
+
+    75% {
+      transform: translate(25px, 45px) rotate(3deg);
+    }
+  }
+
+  /* Hero Section with 3D Effect */
+  .about-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 30px !important;
+    background: var(--premium-glass-bg) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: var(--premium-shadow-xl);
+    transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    margin: 4rem auto;
+    padding: 4rem 3rem;
+    transform-style: preserve-3d;
+    perspective: 1200px;
+    max-width: 1000px;
+    z-index: 2;
+  }
+
+  .about-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+    transform: rotate(30deg);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .about-hero:hover {
+    transform: translateY(-15px) rotateX(5deg) rotateY(2deg);
+    box-shadow: 0 40px 70px rgba(0, 0, 0, 0.15);
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(67, 97, 238, 0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+
+  .about-hero:hover .hero-glow {
+    opacity: 1;
+  }
+
+  /* Interactive Mission Statement */
+  .mission-statement {
+    font-style: italic;
+    padding: 2.5rem;
+    border-radius: 20px;
+    background: var(--premium-glass-bg);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: var(--premium-shadow-lg);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+  }
+
+  .mission-statement::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: var(--premium-gradient);
+    border-radius: 20px 20px 0 0;
+  }
+
+  .mission-statement:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  }
+
+  .mission-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 3rem;
+    opacity: 0.1;
+    transform: rotate(15deg);
+  }
+
+  /* Enhanced Core Values with 3D Cards */
+  .value-card {
+    transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-radius: 25px;
+    border: none;
+    box-shadow: var(--premium-shadow);
+    height: 100%;
+    background: var(--premium-glass-bg) !important;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+    overflow: hidden;
+    padding: 2.5rem 2rem;
+    transform-style: preserve-3d;
+    perspective: 1200px;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .value-card:hover {
+    transform: translateY(-15px) scale(1.03) rotateX(5deg);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+  }
+
+  .value-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: var(--premium-gradient);
+    border-radius: 25px 25px 0 0;
+  }
+
+  .value-icon-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 2rem;
+  }
+
+  .value-icon {
+    transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-size: 3.5rem;
+    display: inline-block;
+    padding: 25px;
+    border-radius: 50%;
+    background: var(--premium-gradient);
+    color: var(--premium-white) !important;
+    box-shadow: 0 20px 40px rgba(67, 97, 238, 0.3);
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    perspective: 1200px;
+    z-index: 2;
+  }
+
+  .value-icon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transition: 0.7s;
+    z-index: -1;
+  }
+
+  .value-icon:hover::before {
+    left: 100%;
+  }
+
+  .value-icon:hover {
+    transform: scale(1.2) rotate(12deg) translateZ(30px);
+    box-shadow: 0 25px 50px rgba(67, 97, 238, 0.4);
+  }
+
+  /* Orbital Stats Section */
+  .stats-section {
+    position: relative;
+    margin: 6rem 0;
+    perspective: 1000px;
+  }
+
+  .stats-orbit {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 2px dashed rgba(67, 97, 238, 0.2);
+    animation: rotateOrbit 30s linear infinite;
+  }
+
+  @keyframes rotateOrbit {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .stats-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--premium-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+    box-shadow: 0 15px 35px rgba(67, 97, 238, 0.4);
+  }
+
+  .stats-planet {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--premium-glass-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.4s ease;
+  }
+
+  .stats-planet:hover {
+    transform: scale(1.1);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  }
+
+  .stats-planet-1 {
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .stats-planet-2 {
+    top: 50%;
+    right: -40px;
+    transform: translateY(-50%);
+  }
+
+  .stats-planet-3 {
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .stats-planet-4 {
+    top: 50%;
+    left: -40px;
+    transform: translateY(-50%);
+  }
+
+  .stats-highlight {
+    font-size: 2rem;
+    font-weight: 800;
+    background: var(--premium-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Interactive Timeline with Parallax */
+  .timeline-container {
+    position: relative;
+    max-width: 800px;
+    margin: 4rem auto;
+    padding: 2rem 0;
+  }
+
+  .timeline-path {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--premium-gradient);
+    transform: translateX(-50%);
+    border-radius: 3px;
+    box-shadow: 0 0 20px rgba(67, 97, 238, 0.3);
+  }
+
+  .timeline-item {
+    position: relative;
+    width: 50%;
+    padding: 20px 40px;
+    box-sizing: border-box;
+    margin-bottom: 4rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .timeline-item:nth-child(odd) {
+    left: 0;
+  }
+
+  .timeline-item:nth-child(even) {
+    left: 50%;
+  }
+
+  .timeline-content {
+    padding: 25px;
+    background: var(--premium-glass-bg);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    position: relative;
+    box-shadow: var(--premium-shadow-lg);
+    transition: all 0.4s ease;
+  }
+
+  .timeline-content:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .timeline-content::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: var(--premium-accent);
+    border: 5px solid white;
+    top: 30px;
+    border-radius: 50%;
+    z-index: 1;
+    box-shadow: 0 0 15px rgba(76, 201, 240, 0.5);
+  }
+
+  .timeline-item:nth-child(odd) .timeline-content::after {
+    right: -35px;
+  }
+
+  .timeline-item:nth-child(even) .timeline-content::after {
+    left: -35px;
+  }
+
+  .timeline-date {
+    font-weight: 700;
+    color: var(--premium-primary);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  /* Enhanced Team Section with 3D Cards */
+  .team-member-card {
+    transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: var(--premium-shadow);
+    height: 100%;
+    background: var(--premium-glass-bg);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+    transform-style: preserve-3d;
+    perspective: 1200px;
+    z-index: 1;
+  }
+
+  .team-member-card:hover {
+    transform: translateY(-15px) scale(1.03) rotateX(5deg);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+  }
+
+  .team-member-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: var(--premium-gradient);
+    border-radius: 25px 25px 0 0;
+  }
+
+  .team-img-placeholder {
+    width: 100%;
+    height: 280px;
+    background: var(--premium-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .team-img-placeholder::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: 0.8s;
+  }
+
+  .team-member-card:hover .team-img-placeholder::before {
+    left: 100%;
+  }
+
+  .team-social {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.4s ease;
+  }
+
+  .team-member-card:hover .team-social {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .social-link {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--premium-gradient);
+    color: white;
+    text-decoration: none;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .social-link:hover {
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Enhanced CTA with Floating Effect */
+  .cta-box {
+    border-radius: 40px !important;
+    padding: 4.5rem 3.5rem !important;
+    max-width: 900px;
+    margin: 0 auto 5rem;
+    background: var(--premium-glass-bg) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: var(--premium-shadow-xl);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  .cta-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(67, 97, 238, 0.15) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+
+  .cta-box:hover .cta-glow {
+    opacity: 1;
+  }
+
+  /* Premium Text Effects */
+  .premium-text {
+    background: var(--premium-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800;
+    position: relative;
+  }
+
+  .premium-text::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--premium-gradient);
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  /* Enhanced Animations */
+  @keyframes premiumFloat {
+
+    0%,
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+      transform: translateY(-25px) rotate(3deg);
+    }
+  }
+
+  .premium-floating {
+    animation: premiumFloat 7s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+
+    0%,
+    100% {
+      box-shadow: 0 0 30px rgba(67, 97, 238, 0.2);
+    }
+
+    50% {
+      box-shadow: 0 0 60px rgba(67, 97, 238, 0.4);
+    }
+  }
+
+  .glow-animation {
+    animation: glowPulse 5s ease-in-out infinite;
+  }
+
+  /* Responsive Improvements */
+  @media (max-width: 768px) {
+    .about-hero {
+      padding: 2.5rem 1.8rem;
+      margin: 2.5rem 1.2rem;
+    }
+
+    .mission-statement {
+      padding: 1.8rem;
+    }
+
+    .value-card {
+      margin-bottom: 1.8rem;
+      padding: 2rem 1.5rem;
+    }
+
+    .stats-orbit {
+      width: 250px;
+      height: 250px;
+    }
+
+    .stats-center {
+      width: 100px;
+      height: 100px;
+      font-size: 1.2rem;
+    }
+
+    .stats-planet {
+      width: 70px;
+      height: 70px;
+    }
+
+    .stats-planet-1 {
+      top: -35px;
+    }
+
+    .stats-planet-2 {
+      right: -35px;
+    }
+
+    .stats-planet-3 {
+      bottom: -35px;
+    }
+
+    .stats-planet-4 {
+      left: -35px;
+    }
+
+    .timeline-path {
+      left: 31px;
+    }
+
+    .timeline-item {
+      width: 100%;
+      padding-left: 70px;
+      padding-right: 25px;
+    }
+
+    .timeline-item:nth-child(even) {
+      left: 0;
+    }
+
+    .timeline-item:nth-child(odd) .timeline-content::after,
+    .timeline-item:nth-child(even) .timeline-content::after {
+      left: 15px;
+    }
+
+    .team-img-placeholder {
+      height: 220px;
+      font-size: 4rem;
+    }
+
+    .cta-box {
+      padding: 3rem 2rem !important;
+      border-radius: 30px !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Immersive Background Elements -->
+<div class="about-background">
+  <div class="about-particles" id="about-particles"></div>
+  <div class="about-shape about-shape-1"></div>
+  <div class="about-shape about-shape-2"></div>
+  <div class="about-shape about-shape-3"></div>
+</div>
+
+<div class="container my-5">
+
+  <!-- Hero Section with 3D Effect -->
+  <div class="about-hero text-center premium-floating glow-animation" data-aos="fade-up">
+    <div class="hero-glow"></div>
+    <h1 class="display-3 fw-bold mb-4">
+      About <span class="premium-text">Course Portal</span>
+    </h1>
+    <p class="lead mb-5" style="font-size: 1.3rem; max-width: 700px; margin: 0 auto;">
+      Revolutionizing academic management with cutting-edge technology and unparalleled user experience.
+    </p>
+    <p class="mb-0" style="font-size: 1.1rem; max-width: 800px; margin: 0 auto;">
+      Our mission is to simplify the complexities of course registration and academic tracking, making education more
+      accessible and manageable for everyone involved.
+    </p>
+  </div>
+
+  <!-- Mission & Vision with Interactive Elements -->
+  <div class="row g-5 my-5 align-items-center" data-aos="fade-up">
+    <div class="col-lg-6">
+      <h2 class="fw-bold mb-4">Our <span class="premium-text">Mission</span></h2>
+      <div class="mission-statement position-relative">
+        <div class="mission-icon">
+          <i class="bi bi-bullseye"></i>
+        </div>
+        <p class="mb-0" style="font-size: 1.2rem; line-height: 1.7;">
+          "To provide an intuitive, secure, and efficient platform that empowers students to take full control of their
+          academic journey and enables institutions to manage course offerings seamlessly."
+        </p>
+      </div>
+      <h2 class="fw-bold mt-5 mb-4">Our <span class="premium-text">Vision</span></h2>
+      <p style="font-size: 1.15rem; line-height: 1.7;">
+        To become the leading global standard for academic course management systems, fostering innovation and
+        excellence in education technology through human-centered design and cutting-edge solutions.
+      </p>
+    </div>
+    <div class="col-lg-6">
+      <div class="p-5 bg-white rounded h-100 d-flex align-items-center justify-content-center shadow"
+        style="background: var(--premium-glass-bg) !important; backdrop-filter: blur(15px); border-radius: 25px !important;">
+        <div class="text-center">
+          <div class="mb-4">
+            <i class="bi bi-stars" style="font-size: 6rem; background: var(--premium-gradient); -webkit-background-clip: text;
+background-clip: text;; -webkit-text-fill-color: transparent;"></i>
+          </div>
+          <h4 class="fw-bold mb-3">Innovation-Driven Excellence</h4>
+          <p class="text-muted" style="font-size: 1.1rem;">
+            Designed by educators, for educators and students, with a focus on transformative impact.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Values with 3D Cards -->
+  <div class="my-5" data-aos="fade-up">
+    <h2 class="text-center fw-bold mb-5">Our Core <span class="premium-text">Values</span></h2>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="value-card h-100">
+          <div class="value-icon-container">
+            <i class="bi bi-shield-lock value-icon"></i>
+          </div>
+          <h5 class="fw-bold mb-3">Security</h5>
+          <p class="text-muted small mb-0">Your data is our top priority. We implement robust security measures
+            including end-to-end encryption and multi-factor authentication.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="value-card h-100">
+          <div class="value-icon-container">
+            <i class="bi bi-lightning-charge value-icon"></i>
+          </div>
+          <h5 class="fw-bold mb-3">Innovation</h5>
+          <p class="text-muted small mb-0">We constantly evolve to meet the changing needs of education with AI-powered
+            insights and predictive analytics.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="value-card h-100">
+          <div class="value-icon-container">
+            <i class="bi bi-people value-icon"></i>
+          </div>
+          <h5 class="fw-bold mb-3">User-Centric</h5>
+          <p class="text-muted small mb-0">Designed with intuitive interfaces for the best user experience,
+            incorporating feedback from thousands of users.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="value-card h-100">
+          <div class="value-icon-container">
+            <i class="bi bi-stars value-icon"></i>
+          </div>
+          <h5 class="fw-bold mb-3">Excellence</h5>
+          <p class="text-muted small mb-0">We strive for the highest quality in our platform and support, with 24/7
+            expert assistance and continuous improvement.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orbital Stats Section -->
+  <div class="stats-section" data-aos="fade-up">
+    <h2 class="text-center fw-bold mb-5">By The <span class="premium-text">Numbers</span></h2>
+    <div class="stats-orbit">
+      <div class="stats-center">Portal</div>
+      <div class="stats-planet stats-planet-1">
+        <div class="stats-highlight">5+</div>
+        <div class="small fw-bold">Years</div>
+      </div>
+      <div class="stats-planet stats-planet-2">
+        <div class="stats-highlight">10K+</div>
+        <div class="small fw-bold">Users</div>
+      </div>
+      <div class="stats-planet stats-planet-3">
+        <div class="stats-highlight">99%</div>
+        <div class="small fw-bold">Uptime</div>
+      </div>
+      <div class="stats-planet stats-planet-4">
+        <div class="stats-highlight">24/7</div>
+        <div class="small fw-bold">Support</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Timeline -->
+  <div class="my-5" data-aos="fade-up">
+    <h2 class="text-center fw-bold mb-5">Our <span class="premium-text">Journey</span></h2>
+    <div class="timeline-container">
+      <div class="timeline-path"></div>
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <span class="timeline-date">2020</span>
+          <h5 class="fw-bold mb-2">The Vision</h5>
+          <p class="mb-0">Conception of a revolutionary platform to transform academic management.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <span class="timeline-date">2021</span>
+          <h5 class="fw-bold mb-2">First Prototype</h5>
+          <p class="mb-0">Development of the initial prototype with core course registration features.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <span class="timeline-date">2022</span>
+          <h5 class="fw-bold mb-2">Beta Launch</h5>
+          <p class="mb-0">Release to select institutions for testing and feedback collection.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <span class="timeline-date">2023</span>
+          <h5 class="fw-bold mb-2">Global Expansion</h5>
+          <p class="mb-0">Launch in multiple countries with localization and multi-language support.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <span class="timeline-date">2024</span>
+          <h5 class="fw-bold mb-2">AI Integration</h5>
+          <p class="mb-0">Introduction of AI-powered course recommendations and analytics.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-content">
+          <span class="timeline-date">2025</span>
+          <h5 class="fw-bold mb-2">Next Generation</h5>
+          <p class="mb-0">Release of revolutionary features including VR classrooms and blockchain credentials.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Section with 3D Cards -->
+  <div class="my-5" data-aos="fade-up">
+    <h2 class="text-center fw-bold mb-5">Meet Our <span class="premium-text">Team</span></h2>
+    <div class="row g-4">
+      <!-- Team Member 1 -->
+      <div class="col-md-6 col-lg-3">
+        <div class="card team-member-card h-100">
+          <div class="team-img-placeholder position-relative">
+            <i class="bi bi-person-circle"></i>
+            <div class="team-social">
+              <a href="#" class="social-link"><i class="bi bi-linkedin"></i></a>
+              <a href="#" class="social-link"><i class="bi bi-envelope"></i></a>
+            </div>
+          </div>
+          <div class="card-body text-center">
+            <h5 class="card-title fw-bold mb-1">YASIN NEMATI</h5>
+            <p class="card-text text-muted small mb-2">Lead Developer</p>
+            <p class="card-text small">Architect of our scalable infrastructure and innovative solutions.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Team Member 2 -->
+      <div class="col-md-6 col-lg-3">
+        <div class="card team-member-card h-100">
+          <div class="team-img-placeholder position-relative">
+            <i class="bi bi-person-circle"></i>
+            <div class="team-social">
+              <a href="#" class="social-link"><i class="bi bi-linkedin"></i></a>
+              <a href="#" class="social-link"><i class="bi bi-envelope"></i></a>
+            </div>
+          </div>
+          <div class="card-body text-center">
+            <h5 class="card-title fw-bold mb-1">FADIA LOTFI</h5>
+            <p class="card-text text-muted small mb-2">UX/UI Designer</p>
+            <p class="card-text small">Creator of intuitive interfaces that delight users.</p>
+          </div>
+        </div>
+      </div>
+
+
+
+  <!-- Call to Action with Floating Effect -->
+  <div class="my-5" data-aos="fade-up">
+    <div class="cta-box premium-floating glow-animation position-relative">
+      <div class="cta-glow"></div>
+      <h3 class="fw-bold mb-4">Ready to Transform Your Academic Journey?</h3>
+      <p class="text-muted mb-5" style="font-size: 1.2rem; max-width: 600px; margin: 0 auto;">
+        Join thousands of students and educators already experiencing the future of academic management.
+      </p>
+      {% if not current_user.is_authenticated %}
+      <a href="{{ url_for('users.register') }}" class="btn btn-premium btn-lg px-5 py-3 me-3">Sign Up Free</a>
+      <a href="{{ url_for('users.login') }}" class="btn btn-outline-primary btn-lg px-5 py-3">Log In</a>
+      {% else %}
+      <a href="{{ url_for('core.index') }}" class="btn btn-premium btn-lg px-5 py-3">Go to Dashboard</a>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Create immersive floating particles
+  function createAboutParticles() {
+    const particlesContainer = document.getElementById('about-particles');
+    const particleCount = 35;
+    const colors = [
+      'rgba(67, 97, 238, 0.4)',
+      'rgba(63, 55, 201, 0.4)',
+      'rgba(76, 201, 240, 0.4)',
+      'rgba(74, 222, 128, 0.4)',
+      'rgba(250, 204, 21, 0.4)'
+    ];
+
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.classList.add('about-particle');
+
+      const size = Math.random() * 15 + 3;
+      const posX = Math.random() * 100;
+      const posY = Math.random() * 100;
+      const animationDuration = Math.random() * 30 + 20;
+      const animationDelay = Math.random() * 15;
+      const opacity = Math.random() * 0.7 + 0.1;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      particle.style.width = `${size}px`;
+      particle.style.height = `${size}px`;
+      particle.style.left = `${posX}%`;
+      particle.style.top = `${posY}%`;
+      particle.style.animationDuration = `${animationDuration}s`;
+      particle.style.animationDelay = `${animationDelay}s`;
+      particle.style.opacity = opacity;
+      particle.style.background = color;
+      particle.style.boxShadow = `0 0 ${size * 3}px ${color}`;
+
+      particlesContainer.appendChild(particle);
+    }
+  }
+
+  // Enhanced animated counters
+  const counters = document.querySelectorAll('.counter');
+  const animateCounters = () => {
+    counters.forEach(counter => {
+      const updateCount = () => {
+        const target = +counter.getAttribute('data-target');
+        const count = +counter.innerText;
+        const increment = target / 120;
+        if (count < target) {
+          counter.innerText = Math.ceil(count + increment);
+          setTimeout(updateCount, 20);
+        } else {
+          counter.innerText = target.toLocaleString();
+        }
+      };
+      updateCount();
+    });
+  };
+
+  // Intersection Observer for counters
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounters();
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  counters.forEach(counter => {
+    counterObserver.observe(counter);
+  });
+
+  // Timeline animation
+  function animateTimeline() {
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.2 });
+
+    timelineItems.forEach(item => {
+      observer.observe(item);
+    });
+  }
+
+  // Initialize enhanced features
+  document.addEventListener('DOMContentLoaded', function () {
+    createAboutParticles();
+    animateTimeline();
+
+    // Add enhanced floating animation delay
+    const welcomeSection = document.querySelector('.about-hero');
+    if (welcomeSection) {
+      welcomeSection.style.animationDelay = '2s';
+    }
+
+    // Add hover effects to value icons
+    const valueIcons = document.querySelectorAll('.value-icon');
+    valueIcons.forEach(icon => {
+      icon.addEventListener('mouseenter', () => {
+        icon.style.transform = 'scale(1.25) rotate(15deg) translateZ(40px)';
+      });
+      icon.addEventListener('mouseleave', () => {
+        icon.style.transform = 'scale(1) rotate(0deg) translateZ(0px)';
+      });
+    });
+  });
+</script>
+{% endblock %}

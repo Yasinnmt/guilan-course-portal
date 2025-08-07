@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Course Contents - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4">Course Contents: {{ course.title }}</h3>
+
+    {% if contents %}
+    <ul class="list-group">
+        {% for content in contents %}
+        <li class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div class="content-details">
+                    <h5 class="mb-1">{{ content.title }}</h5>
+                    <p class="mb-2"><strong>Type:</strong> {{ content.content_type|capitalize }}</p>
+
+                    {% if content.content_type == 'text' %}
+                    <p>{{ content.content_body }}</p>
+                    {% elif content.content_type == 'video' %}
+                    <div class="ratio ratio-16x9 mb-2">
+                        <iframe src="{{ content.content_body }}" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    {% elif content.content_type == 'pdf' %}
+                    <a href="{{ content.content_body }}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer">
+                        View PDF
+                    </a>
+                    {% else %}
+                    <p>{{ content.content_body }}</p>
+                    {% endif %}
+                </div>
+                <div class="ms-auto mt-2 mt-md-0">
+                    <a href="{{ url_for('courses.edit_course_content', course_id=course.id, content_id=content.id) }}"
+                       class="btn btn-sm btn-outline-primary" title="Edit {{ content.title }}">
+                        Edit
+                    </a>
+                </div>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="alert alert-info text-center" role="alert">
+        No content added yet for this course.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
