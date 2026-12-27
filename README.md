@@ -110,7 +110,13 @@ flask --app app.py run --debug
 
 Open `http://127.0.0.1:5000` in your browser.
 
-### Option B: Production Stack (Docker Compose — PostgreSQL 16 + Redis 7 + Gunicorn)
+### Option B: One-Click Cloud Deploy on Render (Free Tier + PostgreSQL)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Yasinnmt/guilan-course-portal)
+
+This repository ships a complete [`render.yaml`](render.yaml) Infrastructure-as-Code Blueprint that automatically provisions a free **PostgreSQL** database and builds the Docker container with automatic Alembic migrations (`flask db upgrade`), demo data seeding, HTTPS proxy support, and `/api/v1/health` checks.
+
+### Option C: Production Stack (Docker Compose — PostgreSQL 16 + Redis 7 + Gunicorn)
 
 ```bash
 docker compose up --build -d
