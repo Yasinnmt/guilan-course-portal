@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty, render_pagination %}
+{% block title %}{{ t('admin.manage_courses_title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('admin.manage_courses_title') }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('admin.manage_courses_title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('admin.manage_courses_subtitle') }}</p>
+  </div>
+  <a href="{{ url_for('admin.add_course') }}" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i><span>{{ t('admin.add_course') }}</span>
+  </a>
+</div>
+
+<form method="GET" class="bento-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <input type="text" name="q" value="{{ q }}" class="form-control border-start-0" placeholder="{{ t('courses.search_placeholder') }}" />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="day" class="form-select">
+        <option value="">{{ t('courses.all_days') }}</option>
+        {% for d in days %}
+        <option value="{{ d }}" {{ 'selected' if day == d }}>{{ format_day(d) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-brand btn-sm flex-grow-1">{{ t('courses.filter_btn') }}</button>
+      <a href="{{ url_for('admin.manage_courses') }}" class="btn btn-soft btn-sm">{{ t('courses.reset_btn') }}</a>
+    </div>
+  </div>
+</form>
+
+{% if pagination.items %}
+<div class="bento-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover portal-table mb-0">
+      <thead>
+        <tr>
+          <th>{{ t('courses.code') }}</th>
+          <th>{{ t('courses.title') }}</th>
+          <th>{{ t('courses.instructor') }}</th>
+          <th>{{ t('courses.day') }} / {{ t('courses.time') }}</th>
+          <th>{{ t('courses.credits') }}</th>
+          <th>{{ t('courses.capacity') }}</th>
+          <th>{{ t('courses.prerequisite') }}</th>
+          <th class="text-end">{{ t('admin.actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in pagination.items %}
+        {% set enrolled = pagination.seat_counts.get(course.id, 0) %}
+        <tr>
+          <td><span class="code-chip">{{ course.code }}</span></td>
+          <td class="fw-semibold">{{ course.localized_title(current_lang) }}</td>
+          <td class="small text-secondary">{{ course.instructor.full_name if course.instructor else t('courses.unassigned') }}</td>
+          <td class="small">
+            <div class="fw-medium">{{ format_day(course.day_of_week) }}</div>
+            <div class="text-muted font-mono-code" dir="ltr">{{ course.time_range_str }}</div>
+          </td>
+          <td class="small">{{ t('courses.credits_unit', count=course.credits) }}</td>
+          <td class="small font-mono-code">{{ enrolled }}/{{ course.capacity }}</td>
+          <td class="small">
+            {% if course.prerequisite %}
+              <span class="code-chip">{{ course.prerequisite.code }}</span>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('instructor.course_roster', course_id=course.id) }}" class="btn btn-sm btn-soft" title="{{ t('instructor.manage_roster') }}" aria-label="{{ t('instructor.manage_roster') }}">
+              <i class="bi bi-people" aria-hidden="true"></i>
+            </a>
+            <a href="{{ url_for('instructor.manage_contents', course_id=course.id) }}" class="btn btn-sm btn-soft" title="{{ t('instructor.manage_materials') }}" aria-label="{{ t('instructor.manage_materials') }}">
+              <i class="bi bi-folder2-open" aria-hidden="true"></i>
+            </a>
+            <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="btn btn-sm btn-soft text-primary" title="{{ t('admin.edit_course') }}" aria-label="{{ t('admin.edit_course') }}">
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <form method="POST" action="{{ url_for('admin.delete_course', course_id=course.id) }}" class="d-inline"
+                  data-confirm="{{ t('admin.delete_course_confirm', course=course.localized_title(current_lang)) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-sm btn-soft text-danger" title="{{ t('contents.delete_btn') }}" aria-label="{{ t('contents.delete_btn') }}">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ render_pagination(pagination, 'admin.manage_courses', q=q, day=day) }}
+{% else %}
+  {% call render_empty('bi-journal-x', t('courses.empty_title'), t('courses.empty_desc')) %}
+    <a href="{{ url_for('admin.add_course') }}" class="btn btn-brand btn-sm">{{ t('admin.add_course') }}</a>
+  {% endcall %}
+{% endif %}
+{% endblock %}

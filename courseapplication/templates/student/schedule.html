@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty %}
+{% block title %}{{ t('schedule.title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('schedule.title') }}{% endblock %}
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/timetable.css') }}" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('schedule.title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('schedule.subtitle') }}</p>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    {% if active_enrollments %}
+    <div class="segmented-control d-none d-lg-inline-flex">
+      <button type="button" class="segmented-btn active" data-schedule-view="grid">
+        <i class="bi bi-calendar-week" aria-hidden="true"></i><span>{{ t('schedule.timetable_view') }}</span>
+      </button>
+      <button type="button" class="segmented-btn" data-schedule-view="cards">
+        <i class="bi bi-grid" aria-hidden="true"></i><span>{{ t('schedule.list_view') }}</span>
+      </button>
+    </div>
+    <a href="{{ url_for('student.export_schedule_ics') }}" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1">
+      <i class="bi bi-calendar-plus" aria-hidden="true"></i><span>{{ t('schedule.export_ics') }}</span>
+    </a>
+    {% endif %}
+    <a href="{{ url_for('student.view_courses') }}" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i><span>{{ t('schedule.back_to_catalog') }}</span>
+    </a>
+  </div>
+</div>
+
+<!-- Summary Bento with Animated SVG Credit Load Ring -->
+{% set credit_pct = ((timetable.total_credits / max_credits) * 100) if max_credits else 0 %}
+{% set credit_pct_clamped = 100 if credit_pct > 100 else credit_pct %}
+{% set circ = 276.46 %}
+{% set dash_offset = circ - (circ * (credit_pct_clamped / 100.0)) %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-tile h-100 stagger-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('schedule.total_courses') }}</span>
+        <span class="kpi-badge-icon kpi-indigo" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+      </div>
+      <div class="kpi-value" data-countup="{{ timetable.total_courses }}">{{ timetable.total_courses }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-tile h-100 stagger-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('schedule.weekly_hours') }}</span>
+        <span class="kpi-badge-icon kpi-amber" aria-hidden="true"><i class="bi bi-clock-fill"></i></span>
+      </div>
+      <div class="kpi-value">{{ t('schedule.hours_unit', hours=timetable.total_hours) }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="bento-card p-4 h-100 d-flex align-items-center justify-content-between gap-3 stagger-item">
+      <div>
+        <span class="small text-muted fw-medium d-block mb-1">{{ t('schedule.credit_load') }}</span>
+        <div class="kpi-value">{{ timetable.total_credits }} <span class="fs-6 text-muted">/ {{ max_credits }}</span></div>
+      </div>
+      <svg class="svg-gauge flex-shrink-0" style="width:76px;height:76px;" viewBox="0 0 112 112" role="img" aria-label="{{ timetable.total_credits }} / {{ max_credits }}">
+        <circle class="svg-gauge-track" cx="56" cy="56" r="44"></circle>
+        <circle class="svg-gauge-fill emerald" cx="56" cy="56" r="44"
+                stroke-dasharray="{{ circ }}"
+                stroke-dashoffset="{{ dash_offset|round(2) }}"></circle>
+      </svg>
+    </div>
+  </div>
+</div>
+
+{% if active_enrollments %}
+<!-- Desktop Weekly Timetable Grid (Segmented Pane: Grid) -->
+<div class="d-none d-lg-block">
+  <div class="mb-4" data-schedule-pane="grid">
+    <div class="timetable-shell overflow-auto">
+      <div class="timetable-grid">
+        <div class="timetable-header-cell">{{ t('courses.time') }}</div>
+        {% for d in timetable.days %}
+        <div class="timetable-header-cell">{{ format_day(d) }}</div>
+        {% endfor %}
+
+        <div class="timetable-time-col">
+          {% for hr in timetable.hours_axis %}
+          <div class="timetable-hour-label" style="top: {{ ((hr - 8) / 12) * 100 }}%;" dir="ltr">
+            {{ "%02d:00"|format(hr) }}
+          </div>
+          {% endfor %}
+        </div>
+
+        {% for d in timetable.days %}
+        <div class="timetable-day-col">
+          {% for block in timetable.schedule_by_day[d] %}
+          <a href="{{ url_for('student.view_course_contents', course_id=block.course.id) }}"
+             class="timetable-block block-color-{{ block.color_idx }}"
+             style="top: {{ block.top_pct }}%; height: {{ block.height_pct }}%;">
+            <div class="timetable-block-title">{{ block.course.localized_title(current_lang) }}</div>
+            <div class="timetable-block-meta" dir="ltr">{{ block.course.code }} • {{ block.course.time_range_str }}</div>
+          </a>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Responsive Day-Tab Switcher -->
+<div class="d-lg-none mb-4">
+  <div class="d-flex gap-2 overflow-auto pb-2 mb-3">
+    {% for d in timetable.days %}
+    <button type="button" class="mobile-day-pill {{ 'active' if loop.first }}" data-mobile-day="{{ d }}">
+      {{ format_day(d) }}
+      {% if timetable.schedule_by_day[d]|length > 0 %}
+        ({{ timetable.schedule_by_day[d]|length }})
+      {% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  {% for d in timetable.days %}
+  <div class="{{ '' if loop.first else 'd-none' }}" data-mobile-day-panel="{{ d }}">
+    {% if timetable.schedule_by_day[d] %}
+      <div class="d-flex flex-column gap-2">
+        {% for block in timetable.schedule_by_day[d] %}
+        <a href="{{ url_for('student.view_course_contents', course_id=block.course.id) }}"
+           class="bento-card p-3 text-decoration-none d-flex justify-content-between align-items-center gap-2">
+          <div class="min-w-0">
+            <div class="fw-bold text-dark text-truncate">{{ block.course.localized_title(current_lang) }}</div>
+            <div class="small text-muted font-mono-code" dir="ltr">{{ block.course.time_range_str }}</div>
+          </div>
+          <span class="code-chip flex-shrink-0">{{ block.course.code }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="p-3 rounded-3 bg-light border small text-muted text-center">—</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Enrolled Course Cards (Always visible on mobile; toggleable on desktop via Segmented Control) -->
+<div data-schedule-pane="cards" class="mb-5">
+  <h2 class="h6 fw-bold mb-3">{{ t('schedule.list_view') }}</h2>
+  <div class="row g-4">
+    {% for enr in active_enrollments %}
+    {% set course = enr.course %}
+    <div class="col-md-6 col-xl-4">
+      <div class="course-card">
+        <div class="course-card-accent day-accent-{{ course.day_of_week }}"></div>
+        <div class="p-4 d-flex flex-column flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="code-chip">{{ course.code }}</span>
+            <span class="badge bg-light text-dark border tabular-nums">{{ t('courses.credits_unit', count=course.credits) }}</span>
+          </div>
+          <h5 class="fw-bold mb-2">{{ course.localized_title(current_lang) }}</h5>
+          <div class="small text-secondary d-flex flex-column gap-1 mb-4">
+            <div><i class="bi bi-person-badge me-1 text-primary" aria-hidden="true"></i>{{ course.instructor.full_name if course.instructor else t('courses.unassigned') }}</div>
+            <div><i class="bi bi-calendar-event me-1 text-primary" aria-hidden="true"></i>{{ format_day(course.day_of_week) }} • <span class="font-mono-code" dir="ltr">{{ course.time_range_str }}</span></div>
+            {% if enr.receipt_ref %}
+            <div class="text-muted"><i class="bi bi-receipt me-1" aria-hidden="true"></i>{{ t('common.receipt') }}: <span class="font-mono-code">{{ enr.receipt_ref }}</span></div>
+            {% endif %}
+          </div>
+          <div class="mt-auto d-flex gap-2">
+            <a href="{{ url_for('student.view_course_contents', course_id=course.id) }}" class="btn btn-sm btn-brand flex-grow-1">
+              <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>{{ t('schedule.view_materials') }}
+            </a>
+            <form method="POST" action="{{ url_for('student.drop_course', course_id=course.id) }}"
+                  data-confirm="{{ t('schedule.drop_confirm', course=course.localized_title(current_lang)) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-sm btn-soft text-danger" aria-label="{{ t('schedule.drop_course') }}">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+  {% call render_empty('bi-calendar-x', t('schedule.empty_title'), t('schedule.empty_desc')) %}
+    <a href="{{ url_for('student.view_courses') }}" class="btn btn-brand btn-sm">{{ t('home.cta_browse') }}</a>
+  {% endcall %}
+{% endif %}
+
+{% if waitlisted_enrollments %}
+<div class="mt-4 mb-4">
+  <h2 class="h6 fw-bold mb-3">{{ t('schedule.waitlisted_courses_title') }}</h2>
+  <div class="row g-3">
+    {% for enr in waitlisted_enrollments %}
+    <div class="col-md-6 col-xl-4">
+      <div class="bento-card p-3 d-flex justify-content-between align-items-center gap-2 overflow-hidden">
+        <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0 overflow-hidden">
+          <span class="code-chip flex-shrink-0">{{ enr.course.code }}</span>
+          <span class="fw-semibold small text-truncate">{{ enr.course.localized_title(current_lang) }}</span>
+        </div>
+        <form method="POST" action="{{ url_for('student.leave_waitlist', course_id=enr.course.id) }}" class="flex-shrink-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-sm btn-soft text-danger">{{ t('courses.leave_waitlist') }}</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if passed_enrollments %}
+<div class="mt-4">
+  <h2 class="h6 fw-bold mb-3">{{ t('schedule.passed_courses_title') }}</h2>
+  <div class="row g-3">
+    {% for enr in passed_enrollments %}
+    <div class="col-md-6 col-xl-4">
+      <div class="bento-card p-3 d-flex justify-content-between align-items-center gap-2 overflow-hidden">
+        <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0 overflow-hidden">
+          <span class="code-chip flex-shrink-0">{{ enr.course.code }}</span>
+          <span class="fw-semibold small text-truncate">{{ enr.course.localized_title(current_lang) }}</span>
+        </div>
+        <a href="{{ url_for('student.view_course_contents', course_id=enr.course.id) }}" class="prereq-pill-ok text-decoration-none flex-shrink-0">
+          <i class="bi bi-patch-check-fill" aria-hidden="true"></i>{{ format_status(enr.status) }}
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

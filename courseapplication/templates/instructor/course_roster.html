@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty %}
+{% block title %}{{ t('instructor.roster_title') }} — {{ course.code }}{% endblock %}
+{% block page_topbar_title %}{{ t('instructor.roster_title') }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <span class="code-chip mb-2">{{ course.code }}</span>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('instructor.roster_title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('instructor.roster_subtitle', course=course.localized_title(current_lang)) }}</p>
+  </div>
+  <a href="{{ url_for('admin.manage_courses') if current_user.is_admin() else url_for('instructor.dashboard') }}" class="btn btn-sm btn-soft">
+    {{ t('common.back') }}
+  </a>
+</div>
+
+{% if enrollments %}
+<div class="bento-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover portal-table mb-0">
+      <thead>
+        <tr>
+          <th>{{ t('instructor.student_name') }}</th>
+          <th>{{ t('instructor.student_email') }}</th>
+          <th>{{ t('instructor.enrollment_status') }}</th>
+          <th>{{ t('common.receipt') }}</th>
+          <th class="text-end">{{ t('admin.actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enr in enrollments %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar-circle" style="width:32px;height:32px;font-size:.74rem;" aria-hidden="true">{{ enr.student.username[:2] }}</span>
+              <span class="fw-semibold small">{{ enr.student.full_name }}</span>
+            </div>
+          </td>
+          <td class="small font-mono-code" dir="ltr">{{ enr.student.email }}</td>
+          <td>
+            <span class="badge {{ 'bg-success' if enr.status == 'passed' else 'bg-primary' }}">
+              {{ format_status(enr.status) }}
+            </span>
+          </td>
+          <td class="font-mono-code small text-muted">{{ enr.receipt_ref or '—' }}</td>
+          <td class="text-end">
+            <form method="POST" action="{{ url_for('instructor.update_enrollment_status', enrollment_id=enr.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              {% if enr.status == 'enrolled' %}
+                <input type="hidden" name="status" value="passed" />
+                <button type="submit" class="btn btn-sm btn-soft text-success">
+                  <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{{ t('instructor.mark_passed') }}
+                </button>
+              {% else %}
+                <input type="hidden" name="status" value="enrolled" />
+                <button type="submit" class="btn btn-sm btn-soft">
+                  {{ t('instructor.mark_enrolled') }}
+                </button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  {{ render_empty('bi-people', t('instructor.no_students_title'), t('instructor.no_students_desc')) }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.home') }}{% endblock %}
+
+{% block content %}
+<!-- Editorial Caspian Hero Bento with Interactive Live Preview Tabs -->
+<section class="hero-bento mb-5 stagger-item">
+  <div class="row align-items-center g-4 g-lg-5">
+    <div class="col-lg-6">
+      <div class="hero-eyebrow mb-3">
+        <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+        <span>{{ t('home.hero_badge') }}</span>
+      </div>
+      <h1 class="display-5 fw-bold mb-3 display-heading" style="line-height: 1.2;">
+        {% if current_lang == 'en' %}
+          Smart Course Registration for <span class="editorial-serif" style="color:#fcd34d;">Guilan</span> University
+        {% else %}
+          {{ t('home.hero_title') }}
+        {% endif %}
+      </h1>
+      <p class="mb-4" style="color: rgba(241, 245, 243, 0.78); font-size: 1.02rem; max-width: 520px;">
+        {{ t('home.hero_subtitle') }}
+      </p>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('student.view_courses') }}" class="btn btn-cta d-inline-flex align-items-center gap-2">
+            <i class="bi bi-compass" aria-hidden="true"></i><span>{{ t('home.cta_browse') }}</span>
+          </a>
+          <a href="{{ url_for('admin.dashboard') if current_user.is_admin() else (url_for('instructor.dashboard') if current_user.is_instructor() else url_for('student.my_schedule')) }}"
+             class="btn btn-outline-light px-4 rounded-3 fw-semibold">
+            {{ t('home.cta_dashboard') }}
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-cta d-inline-flex align-items-center gap-2">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>{{ t('home.cta_login') }}</span>
+          </a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light px-4 rounded-3 fw-semibold">
+            {{ t('home.cta_register') }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="hero-preview-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="hero-tab-strip" role="tablist">
+            <button type="button" class="hero-tab-btn active" role="tab" aria-selected="true" data-hero-tab="schedule">
+              {{ t('home.preview_tab_schedule') }}
+            </button>
+            <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="rules">
+              {{ t('home.preview_tab_rules') }}
+            </button>
+            <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="waitlist">
+              {{ t('home.preview_tab_waitlist') }}
+            </button>
+          </div>
+          <span class="font-mono-code small" style="color: #6ee7b7; font-size: 0.72rem;">
+            {{ t('home.preview_badge') }}
+          </span>
+        </div>
+
+        <!-- Tab 1: Weekly Timetable -->
+        <div data-hero-panel="schedule" class="d-flex flex-column gap-2">
+          <div class="mini-slot emerald">
+            <div>
+              <div class="fw-bold small">{{ 'ساختمان داده‌ها و الگوریتم‌ها' if current_lang == 'fa' else 'Data Structures & Algorithms' }}</div>
+              <div class="small opacity-75">{{ format_day('saturday') }} • <span class="font-mono-code" dir="ltr">10:30–12:30</span></div>
+            </div>
+            <span class="badge font-mono-code" style="background: rgba(16,185,129,0.24); color: #6ee7b7;">CS201</span>
+          </div>
+          <div class="mini-slot teal">
+            <div>
+              <div class="fw-bold small">{{ 'پایگاه داده‌ها' if current_lang == 'fa' else 'Database Systems' }}</div>
+              <div class="small opacity-75">{{ format_day('monday') }} • <span class="font-mono-code" dir="ltr">13:30–15:30</span></div>
+            </div>
+            <span class="badge font-mono-code" style="background: rgba(45,212,191,0.22); color: #5eead4;">CS204</span>
+          </div>
+          <div class="mini-slot amber">
+            <div>
+              <div class="fw-bold small">{{ 'مهندسی وب با پایتون' if current_lang == 'fa' else 'Web Engineering with Python' }}</div>
+              <div class="small opacity-75">{{ format_day('tuesday') }} • <span class="font-mono-code" dir="ltr">14:00–16:30</span></div>
+            </div>
+            <span class="badge font-mono-code" style="background: rgba(245,158,11,0.22); color: #fcd34d;">CS210</span>
+          </div>
+        </div>
+
+        <!-- Tab 2: Academic Rule Engine -->
+        <div data-hero-panel="rules" class="d-none d-flex flex-column gap-2">
+          <div class="mini-slot emerald">
+            <span class="small"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>{{ t('home.preview_rule_prereq') }}</span>
+            <span class="font-mono-code small text-success">PASS</span>
+          </div>
+          <div class="mini-slot teal">
+            <span class="small"><i class="bi bi-clock-history text-info me-2" aria-hidden="true"></i>{{ t('home.preview_rule_overlap') }}</span>
+            <span class="font-mono-code small text-info">0 ERR</span>
+          </div>
+          <div class="mini-slot amber">
+            <span class="small"><i class="bi bi-award-fill text-warning me-2" aria-hidden="true"></i>{{ t('home.preview_rule_credits') }}</span>
+            <span class="font-mono-code small text-warning">9/20</span>
+          </div>
+        </div>
+
+        <!-- Tab 3: Smart Auto-Waitlist -->
+        <div data-hero-panel="waitlist" class="d-none d-flex flex-column gap-2">
+          <div class="mini-slot amber">
+            <span class="small"><i class="bi bi-people-fill text-warning me-2" aria-hidden="true"></i>{{ t('home.preview_wl_step1') }}</span>
+            <span class="font-mono-code small text-warning">30/30</span>
+          </div>
+          <div class="mini-slot teal">
+            <span class="small"><i class="bi bi-hourglass-split text-info me-2" aria-hidden="true"></i>{{ t('home.preview_wl_step2') }}</span>
+            <span class="font-mono-code small text-info">FIFO #1</span>
+          </div>
+          <div class="mini-slot emerald">
+            <span class="small"><i class="bi bi-bell-fill text-success me-2" aria-hidden="true"></i>{{ t('home.preview_wl_step3') }}</span>
+            <span class="font-mono-code small text-success">AUTO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Metrics Strip -->
+<section class="row g-3 mb-5">
+  <div class="col-6 col-lg-3">
+    <div class="kpi-tile stagger-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('home.stat_courses') }}</span>
+        <span class="kpi-badge-icon kpi-indigo" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+      </div>
+      <div class="kpi-value" data-countup="{{ stats.total_courses }}">{{ stats.total_courses }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-tile stagger-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('home.stat_instructors') }}</span>
+        <span class="kpi-badge-icon kpi-amber" aria-hidden="true"><i class="bi bi-person-workspace"></i></span>
+      </div>
+      <div class="kpi-value" data-countup="{{ stats.total_instructors }}">{{ stats.total_instructors }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-tile stagger-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('home.stat_students') }}</span>
+        <span class="kpi-badge-icon kpi-emerald" aria-hidden="true"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="kpi-value" data-countup="{{ stats.total_students }}">{{ stats.total_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-tile stagger-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('home.stat_enrollments') }}</span>
+        <span class="kpi-badge-icon kpi-rose" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+      </div>
+      <div class="kpi-value" data-countup="{{ stats.active_enrollments }}">{{ stats.active_enrollments }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- Three Purpose-Built Workspaces -->
+<section class="mb-5 pt-2">
+  <div class="mb-4">
+    <h2 class="h3 fw-bold mb-1 display-heading">{{ t('home.roles_title') }}</h2>
+    <p class="text-muted mb-0">{{ t('home.roles_subtitle') }}</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="bento-card interactive p-4 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="kpi-badge-icon kpi-rose" aria-hidden="true"><i class="bi bi-shield-lock-fill"></i></span>
+          <span class="role-pill role-pill-admin">{{ format_role('admin') }}</span>
+        </div>
+        <h5 class="fw-bold mb-2">{{ t('nav.admin_dashboard') }}</h5>
+        <p class="small text-secondary mb-4 flex-grow-1">{{ t('home.role_admin_desc') }}</p>
+        <a href="{{ url_for('auth.login', demo='admin') }}" class="btn btn-soft btn-sm w-100">
+          {{ t('home.try_role', role=format_role('admin')) }}
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="bento-card interactive p-4 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="kpi-badge-icon kpi-amber" aria-hidden="true"><i class="bi bi-easel2-fill"></i></span>
+          <span class="role-pill role-pill-instructor">{{ format_role('instructor') }}</span>
+        </div>
+        <h5 class="fw-bold mb-2">{{ t('nav.instructor_dashboard') }}</h5>
+        <p class="small text-secondary mb-4 flex-grow-1">{{ t('home.role_instructor_desc') }}</p>
+        <a href="{{ url_for('auth.login', demo='instructor') }}" class="btn btn-soft btn-sm w-100">
+          {{ t('home.try_role', role=format_role('instructor')) }}
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="bento-card interactive p-4 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="kpi-badge-icon kpi-emerald" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+          <span class="role-pill role-pill-student">{{ format_role('student') }}</span>
+        </div>
+        <h5 class="fw-bold mb-2">{{ t('nav.schedule') }}</h5>
+        <p class="small text-secondary mb-4 flex-grow-1">{{ t('home.role_student_desc') }}</p>
+        <a href="{{ url_for('auth.login', demo='student') }}" class="btn btn-soft btn-sm w-100">
+          {{ t('home.try_role', role=format_role('student')) }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Asymmetric Engineering Bento -->
+<section class="pt-2">
+  <div class="mb-4">
+    <h2 class="h3 fw-bold mb-1 display-heading">{{ t('home.features_title') }}</h2>
+    <p class="text-muted mb-0">{{ t('home.features_subtitle') }}</p>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="bento-card interactive p-4 h-100">
+        <span class="kpi-badge-icon kpi-indigo mb-3" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+        <h5 class="fw-bold mb-2">{{ t('home.feature_rules_title') }}</h5>
+        <p class="small text-secondary mb-0">{{ t('home.feature_rules_desc') }}</p>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="bento-card interactive p-4 h-100">
+        <span class="kpi-badge-icon kpi-emerald mb-3" aria-hidden="true"><i class="bi bi-calendar-week"></i></span>
+        <h5 class="fw-bold mb-2">{{ t('home.feature_timetable_title') }}</h5>
+        <p class="small text-secondary mb-0">{{ t('home.feature_timetable_desc') }}</p>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="bento-card interactive p-4 h-100">
+        <span class="kpi-badge-icon kpi-amber mb-3" aria-hidden="true"><i class="bi bi-file-earmark-lock"></i></span>
+        <h5 class="fw-bold mb-2">{{ t('home.feature_content_title') }}</h5>
+        <p class="small text-secondary mb-0">{{ t('home.feature_content_desc') }}</p>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="bento-card interactive p-4 h-100">
+        <span class="kpi-badge-icon kpi-rose mb-3" aria-hidden="true"><i class="bi bi-translate"></i></span>
+        <h5 class="fw-bold mb-2">{{ t('home.feature_bilingual_title') }}</h5>
+        <p class="small text-secondary mb-0">{{ t('home.feature_bilingual_desc') }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

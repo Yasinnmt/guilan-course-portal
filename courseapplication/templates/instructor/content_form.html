@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_field_errors %}
+{% block title %}{{ t('contents.edit_title') if is_edit else t('contents.add_title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('contents.edit_title') if is_edit else t('contents.add_title') }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <span class="code-chip mb-1">{{ course.code }}</span>
+        <h1 class="h3 fw-bold mb-0 display-heading">{{ t('contents.edit_title') if is_edit else t('contents.add_title') }}</h1>
+      </div>
+      <a href="{{ url_for('instructor.manage_contents', course_id=course.id) }}" class="btn btn-sm btn-soft">
+        {{ t('common.back') }}
+      </a>
+    </div>
+
+    <div class="bento-card p-4 p-md-5">
+      <form method="POST" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.title.id }}">{{ t('contents.field_title') }}</label>
+          {{ form.title(class="form-control") }}
+          {{ render_field_errors(form.title) }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.content_type.id }}">{{ t('contents.field_type') }}</label>
+          {{ form.content_type(class="form-select", id="content_type") }}
+          {{ render_field_errors(form.content_type) }}
+        </div>
+        <div class="mb-3" id="content-body-group">
+          <label class="form-label small fw-semibold" for="{{ form.content_body.id }}">{{ t('contents.field_body') }}</label>
+          {{ form.content_body(class="form-control", rows="5") }}
+          {{ render_field_errors(form.content_body) }}
+        </div>
+        <div class="mb-3 d-none" id="content-file-group">
+          <label class="form-label small fw-semibold" for="{{ form.file.id }}">{{ t('contents.field_file') }}</label>
+          {{ form.file(class="form-control", accept=".pdf,.pptx,.docx,.zip") }}
+          {% if content and content.original_filename %}
+            <div class="form-text">{{ t('contents.current_file', filename=content.original_filename) }}</div>
+          {% endif %}
+          {{ render_field_errors(form.file) }}
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-brand px-4">
+            <i class="bi bi-check2 me-1" aria-hidden="true"></i>{{ t('contents.save_btn') }}
+          </button>
+          <a href="{{ url_for('instructor.manage_contents', course_id=course.id) }}" class="btn btn-soft">
+            {{ t('common.cancel') }}
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,723 +1,389 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="{{ current_lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}" data-theme="light">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{% block title %}Course Registration Portal{% endblock %}</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{{ t('app.name') }}{% endblock %} — {{ t('app.university') }}</title>
+  <meta name="description" content="{{ t('app.tagline') }}" />
 
-    <!-- SEO & Metadata -->
-    <meta name="description"
-        content="Register, manage and track your academic courses with ease at Guilan University. A premium, modern experience." />
-    <meta name="keywords"
-        content="course registration, academic portal, student management, guilan university, premium portal">
-    <meta name="author" content="Guilan University Course Portal Team">
-    <meta name="robots" content="index, follow">
-
-    <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
-
-    <!-- Favicon -->
-    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
-
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-
-    <!-- Google Fonts: Poppins (for headings), Inter (for body) -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@700;800&display=swap"
-        rel="stylesheet">
-
-    <!-- AOS Animation Library CSS -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
-    <!-- Custom Styles -->
-    <style>
-        :root {
-            /* --- Ultra-Premium Light Theme Colors --- */
-            --brand-primary: #2563eb;
-            /* Deep Cobalt Blue */
-            --brand-primary-light: #dbeafe;
-            /* Light Blue Tint */
-            --brand-secondary: #7e22ce;
-            /* Rich Purple */
-            --brand-accent: #ea580c;
-            /* Warm Amber */
-            --brand-light: #ffffff;
-            /* Pure White */
-            --brand-offwhite: #f8fafc;
-            /* Subtle Off-White */
-            --brand-dark: #0f172a;
-            /* Deep Slate */
-            --brand-gray: #64748b;
-            /* Cool Gray */
-
-            /* --- Advanced Gradients --- */
-            --hero-gradient: linear-gradient(135deg, var(--brand-light), var(--brand-primary-light), #e0f2fe);
-            --navbar-gradient: linear-gradient(90deg, var(--brand-light), var(--brand-offwhite));
-            --card-gradient: linear-gradient(160deg, var(--brand-light), var(--brand-offwhite));
-
-            /* --- Premium Shadows & Depth --- */
-            --shadow-sm: 0px 2px 4px rgba(0, 0, 0, 0.05), 0px 1px 2px rgba(0, 0, 0, 0.05);
-            --shadow: 0px 4px 8px rgba(0, 0, 0, 0.08), 0px 2px 4px rgba(0, 0, 0, 0.06);
-            --shadow-md: 0px 6px 12px rgba(0, 0, 0, 0.1), 0px 3px 6px rgba(0, 0, 0, 0.08);
-            --shadow-lg: 0px 10px 20px rgba(0, 0, 0, 0.12), 0px 5px 10px rgba(0, 0, 0, 0.1);
-            --shadow-xl: 0px 20px 40px rgba(0, 0, 0, 0.15), 0px 10px 20px rgba(0, 0, 0, 0.12);
-            --shadow-2xl: 0px 30px 60px rgba(0, 0, 0, 0.2), 0px 15px 30px rgba(0, 0, 0, 0.15);
-            --inner-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.04);
-
-            /* --- Transitions --- */
-            --transition-default: all 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
-            --transition-button: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-hover: all 0.3s ease-out;
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("guilan_portal_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
         }
+      } catch (e) {}
+    })();
+  </script>
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--hero-gradient);
-            color: var(--brand-dark);
-            min-height: 100vh;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow-x: hidden;
-            background-image:
-                radial-gradient(circle at 10% 20%, rgba(219, 234, 254, 0.4) 0px, transparent 1px),
-                radial-gradient(circle at 90% 80%, rgba(224, 242, 254, 0.4) 0px, transparent 1px);
-            background-size: 40px 40px;
-            background-attachment: fixed;
-        }
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-            font-family: 'Poppins', sans-serif;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-        }
+  {% if is_rtl %}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  {% else %}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  {% endif %}
 
-        /* --- Navbar --- */
-        .navbar {
-            background: var(--navbar-gradient);
-            box-shadow: var(--shadow);
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        }
-
-        .navbar-brand {
-            font-weight: 800;
-            font-size: 1.8rem;
-            background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            letter-spacing: -0.04em;
-        }
-
-        .nav-link {
-            font-weight: 600;
-            position: relative;
-            padding: 0.6rem 1.2rem;
-            border-radius: 0.5rem;
-            transition: var(--transition-default);
-            margin: 0 0.25rem;
-            color: var(--brand-gray);
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            width: 0;
-            height: 3px;
-            background-color: var(--brand-accent);
-            border-radius: 10px;
-            transition: var(--transition-default);
-            transform: translateX(-50%);
-        }
-
-        .nav-link:hover,
-        .nav-link:focus {
-            color: var(--brand-accent) !important;
-        }
-
-        .nav-link:hover::after,
-        .nav-link:focus::after {
-            width: 70%;
-        }
-
-        .navbar-text {
-            font-weight: 500;
-        }
-
-        /* --- Main Content Area --- */
-        main {
-            flex: 1;
-            padding: 3rem 1rem;
-        }
-
-        /* --- Cards --- */
-        .card {
-            border-radius: 1.25rem;
-            border: none;
-            background: var(--card-gradient);
-            box-shadow: var(--shadow-lg);
-            transition: var(--transition-default);
-            overflow: hidden;
-            border: 1px solid rgba(0, 0, 0, 0.03);
-        }
-
-        .card:hover {
-            transform: translateY(-0.75rem);
-            box-shadow: var(--shadow-2xl);
-        }
-
-
-        .card-header {
-            background: linear-gradient(90deg, var(--brand-primary), var(--brand-primary-light));
-            color: white;
-            border-radius: 1.25rem 1.25rem 0 0 !important;
-            font-weight: 700;
-            border: none;
-        }
-
-        /* --- Buttons --- */
-        .btn {
-            font-weight: 600;
-            border-radius: 0.75rem;
-            padding: 0.65rem 1.5rem;
-            transition: var(--transition-button);
-            position: relative;
-            overflow: hidden;
-            border: none;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .btn:hover {
-            box-shadow: var(--shadow-md);
-            transform: translateY(-2px);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .btn-primary {
-            background: linear-gradient(90deg, var(--brand-primary), #1d4ed8);
-            border: none;
-        }
-
-        .btn-primary:hover {
-            background: linear-gradient(90deg, #1d4ed8, var(--brand-secondary));
-        }
-
-        .btn-primary:focus {
-            box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
-        }
-
-        /* Shine effect for buttons */
-        .btn-shine::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            transition: 0.5s;
-        }
-
-        .btn-shine:hover::before {
-            left: 100%;
-        }
-
-        /* --- Alerts --- */
-        .alert {
-            border-radius: 0.875rem;
-            border: none;
-            box-shadow: var(--shadow);
-            display: flex;
-            align-items: center;
-            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        @keyframes popIn {
-            0% {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .alert .btn-close {
-            margin-left: auto;
-        }
-
-        /* --- Footer --- */
-        footer {
-            background: var(--brand-dark);
-            color: rgba(255, 255, 255, 0.9);
-            padding: 2.5rem 0 1.5rem 0;
-            margin-top: auto;
-            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.05);
-        }
-
-        footer a {
-            color: #93c5fd;
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s ease;
-        }
-
-        footer a:hover {
-            color: #ffffff;
-            text-decoration: underline;
-        }
-
-        footer h5 {
-            position: relative;
-            padding-bottom: 0.75rem;
-        }
-
-        footer h5::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 50px;
-            height: 3px;
-            background: var(--brand-accent);
-            border-radius: 3px;
-        }
-
-        /* --- Accessibility --- */
-        .skip-link {
-            position: absolute;
-            top: -40px;
-            left: 6px;
-            background: #000;
-            color: #fff;
-            padding: 0.5rem 1rem;
-            z-index: 1000;
-            text-decoration: none;
-            border-radius: 0.25rem;
-            transition: var(--transition-default);
-        }
-
-        .skip-link:focus {
-            top: 6px;
-        }
-
-        .navbar-brand:focus,
-        .nav-link:focus,
-        .btn:focus,
-        a:focus {
-            outline: 2px dashed var(--brand-accent);
-            outline-offset: 2px;
-        }
-
-
-        /* --- Utility Classes --- */
-        .text-accent {
-            color: var(--brand-accent) !important;
-        }
-
-        .bg-accent {
-            background-color: var(--brand-accent) !important;
-        }
-
-        .hero-section {
-            padding: 4rem 1rem;
-            text-align: center;
-            background: var(--hero-gradient);
-            border-radius: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: var(--shadow-xl);
-            border: 1px solid rgba(0, 0, 0, 0.02);
-        }
-
-        /* --- Love-It Enhancements --- */
-        /* 1. Subtle Floating Animation for Key Elements */
-        @keyframes float {
-            0% {
-                transform: translateY(0px);
-            }
-
-            50% {
-                transform: translateY(-10px);
-            }
-
-            100% {
-                transform: translateY(0px);
-            }
-        }
-
-        .float-animation {
-            animation: float 3s ease-in-out infinite;
-        }
-
-        /* 2. Heartbeat Pulse for Important Buttons/Icons */
-        @keyframes heartbeat {
-            0% {
-                transform: scale(1);
-            }
-
-            5% {
-                transform: scale(1.1);
-            }
-
-            10% {
-                transform: scale(1);
-            }
-
-            15% {
-                transform: scale(1.1);
-            }
-
-            50% {
-                transform: scale(1);
-            }
-
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        .heartbeat {
-            animation: heartbeat 2s infinite;
-        }
-
-        /* 3. Warm Welcome Message */
-        .welcome-message {
-            background: linear-gradient(90deg, var(--brand-primary-light), #ffedd5);
-            /* Light blue to light amber */
-            padding: 1rem 1.5rem;
-            border-radius: 50px;
-            display: inline-flex;
-            align-items: center;
-            box-shadow: var(--shadow-sm);
-            animation: fadeInGlow 2s ease-in-out;
-        }
-
-        @keyframes fadeInGlow {
-            0% {
-                opacity: 0;
-                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
-            }
-
-            70% {
-                box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
-            }
-
-            100% {
-                opacity: 1;
-            }
-        }
-
-        /* 4. Confetti Effect for Success Messages */
-        .confetti {
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            background-color: var(--brand-accent);
-            opacity: 0.8;
-            top: -10px;
-            z-index: 9999;
-        }
-
-        /* 5. Empty State Illustration Placeholder */
-        .empty-state {
-            text-align: center;
-            padding: 3rem 1rem;
-            color: var(--brand-gray);
-        }
-
-        .empty-state i {
-            font-size: 4rem;
-            color: var(--brand-primary-light);
-            margin-bottom: 1rem;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% {
-                transform: scale(1);
-                opacity: 0.7;
-            }
-
-            50% {
-                transform: scale(1.05);
-                opacity: 1;
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 0.7;
-            }
-        }
-
-        /* 6. Loading Skeleton Animation */
-        .skeleton {
-            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-            background-size: 200% 100%;
-            animation: loading 1.5s infinite;
-            border-radius: 0.5rem;
-            height: 1em;
-            margin-bottom: 0.5rem;
-        }
-
-        @keyframes loading {
-            0% {
-                background-position: 200% 0;
-            }
-
-            100% {
-                background-position: -200% 0;
-            }
-        }
-    </style>
-
-    {% block head %}{% endblock %}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='css/design-system.css') }}" rel="stylesheet" />
+  {% block extra_css %}{% endblock %}
 </head>
-
 <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="routeProgressBar" class="route-progress-bar" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link">{{ t('app.skip_to_content') }}</a>
 
-    <nav class="navbar navbar-expand-lg sticky-top" role="navigation" aria-label="Main navigation">
-        <div class="container">
-            <a class="navbar-brand float-animation" href="{{ url_for('core.index') }}">
-                <i class="bi bi-mortarboard-fill me-2"></i>Guilan university
+  {% include "partials/flashes.html" %}
+
+  {% set is_public_page = request.endpoint in ('core.index', 'core.about', 'auth.login', 'auth.register') %}
+  {% set use_workspace_shell = current_user.is_authenticated and not is_public_page %}
+
+  {% if use_workspace_shell %}
+  <!-- ===================== WORKSPACE APP SHELL (AUTHENTICATED) ===================== -->
+  <div class="workspace-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="workspaceSidebar" class="workspace-sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="{{ url_for('core.index') }}">
+          <span class="brand-emblem" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+          <span class="text-truncate">{{ t('app.name') }}</span>
+        </a>
+        <button type="button" class="icon-control-btn d-lg-none" data-sidebar-toggle aria-label="Close navigation">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="sidebar-group-label">{{ t('nav.workspace') }}</div>
+          <div class="d-flex flex-column gap-1">
+            {% if current_user.is_admin() %}
+              <a class="sidebar-link {{ 'active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">
+                <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>{{ t('nav.admin_dashboard') }}</span>
+              </a>
+              <a class="sidebar-link {{ 'active' if request.endpoint in ('admin.manage_courses', 'admin.add_course', 'admin.edit_course') }}" href="{{ url_for('admin.manage_courses') }}">
+                <i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i><span>{{ t('nav.manage_courses') }}</span>
+              </a>
+              <a class="sidebar-link {{ 'active' if request.endpoint == 'admin.manage_users' }}" href="{{ url_for('admin.manage_users') }}">
+                <i class="bi bi-people-fill" aria-hidden="true"></i><span>{{ t('nav.manage_users') }}</span>
+              </a>
+              <a class="sidebar-link {{ 'active' if request.endpoint == 'admin.manage_terms' }}" href="{{ url_for('admin.manage_terms') }}">
+                <i class="bi bi-calendar-range-fill" aria-hidden="true"></i><span>{{ t('nav.manage_terms') }}</span>
+              </a>
+              <a class="sidebar-link {{ 'active' if request.endpoint == 'admin.audit_logs' }}" href="{{ url_for('admin.audit_logs') }}">
+                <i class="bi bi-shield-check" aria-hidden="true"></i><span>{{ t('nav.audit_logs') }}</span>
+              </a>
+            {% elif current_user.is_instructor() %}
+              <a class="sidebar-link {{ 'active' if request.endpoint == 'instructor.dashboard' }}" href="{{ url_for('instructor.dashboard') }}">
+                <i class="bi bi-easel2-fill" aria-hidden="true"></i><span>{{ t('nav.instructor_dashboard') }}</span>
+              </a>
+            {% elif current_user.is_student() %}
+              <a class="sidebar-link {{ 'active' if request.endpoint == 'student.my_schedule' }}" href="{{ url_for('student.my_schedule') }}">
+                <i class="bi bi-calendar3-week-fill" aria-hidden="true"></i><span>{{ t('nav.schedule') }}</span>
+              </a>
+            {% endif %}
+
+            <a class="sidebar-link {{ 'active' if request.endpoint == 'student.view_courses' }}" href="{{ url_for('student.view_courses') }}">
+              <i class="bi bi-compass-fill" aria-hidden="true"></i><span>{{ t('nav.courses') }}</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('core.index') }}">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('core.about') }}">About</a>
-                    </li>
-                    {% if current_user.is_authenticated %}
-                    {% if current_user.is_admin() %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('courses.manage_courses') }}">Manage Courses</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('courses.add_course') }}">Add Course</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('courses.manage_users') }}">Manage Users</a>
-                    </li>
-                    {% elif current_user.is_student() %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('student.view_courses') }}">Available Courses</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('student.my_schedule') }}">My Schedule</a>
-                    </li>
-                    {% endif %}
-                    <!-- Inserted Account Link -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.account') }}">Account</a>
-                    </li>
-                    <!-- End Account Link -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.logout') }}">Logout</a>
-                    </li>
-                    {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.login') }}">Log In</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.register') }}">Register</a>
-                    </li>
-                    {% endif %}
-                </ul>
-
-                {% if current_user.is_authenticated %}
-                <span class="navbar-text d-flex align-items-center">
-                    <i class="bi bi-person-circle me-2 fs-4 text-primary"></i>
-                    <span class="welcome-message">
-                        Welcome, <strong class="text-primary ms-1">{{ current_user.username }}</strong>
-                        <span class="d-none d-md-inline">({{ current_user.role }})</span>
-                        <i class="bi bi-stars ms-2 heartbeat text-accent"></i>
-                    </span>
-                </span>
-                {% endif %}
-            </div>
+          </div>
         </div>
+
+        <div>
+          <div class="sidebar-group-label">{{ t('nav.quick_links') }}</div>
+          <div class="d-flex flex-column gap-1">
+            <a class="sidebar-link {{ 'active' if request.endpoint == 'auth.account' }}" href="{{ url_for('auth.account') }}">
+              <i class="bi bi-sliders" aria-hidden="true"></i><span>{{ t('nav.account') }}</span>
+            </a>
+            <a class="sidebar-link" href="{{ url_for('core.index') }}">
+              <i class="bi bi-house" aria-hidden="true"></i><span>{{ t('nav.home') }}</span>
+            </a>
+            <a class="sidebar-link" href="{{ url_for('core.about') }}">
+              <i class="bi bi-info-circle" aria-hidden="true"></i><span>{{ t('nav.about') }}</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('auth.account') }}" class="user-chip mb-2">
+          <span class="avatar-circle" aria-hidden="true">{{ current_user.username[:2] }}</span>
+          <div class="min-w-0 flex-grow-1">
+            <div class="fw-bold small text-truncate">{{ current_user.full_name }}</div>
+            <span class="role-pill role-pill-{{ current_user.role }}">{{ format_role(current_user.role) }}</span>
+          </div>
+        </a>
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-sm btn-soft w-100 d-flex align-items-center justify-content-center gap-2 text-danger">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            <span>{{ t('nav.logout') }}</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="workspace-main-col">
+      <header class="workspace-topbar">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <button type="button" class="icon-control-btn d-lg-none" data-sidebar-toggle aria-label="Open navigation">
+            <i class="bi bi-list fs-5" aria-hidden="true"></i>
+          </button>
+          <span class="fw-bold text-truncate small text-uppercase text-muted" style="letter-spacing: 0.04em;">
+            {% block page_topbar_title %}{{ t('app.name') }}{% endblock %}
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <!-- Spotlight Command Palette Trigger (Ctrl+K) -->
+          <button type="button" class="command-trigger-btn d-none d-md-inline-flex" data-open-command aria-label="{{ t('nav.command_shortcut') }}">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span>{{ t('nav.command_shortcut') }}</span>
+            <span class="kbd-hint" dir="ltr">Ctrl K</span>
+          </button>
+
+          {% if active_term %}
+          <span class="d-none d-xl-inline-flex align-items-center gap-1 code-chip">
+            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+            <span>{{ active_term.code }}</span>
+          </span>
+          {% endif %}
+
+          <!-- In-App Bell Notifications Dropdown -->
+          <div class="dropdown">
+            <button type="button" class="icon-control-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false"
+                    aria-label="{{ t('nav.notifications') }}" title="{{ t('nav.notifications') }}">
+              <i class="bi bi-bell-fill" aria-hidden="true"></i>
+              {% if unread_notifications_count > 0 %}
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.62rem;">
+                {{ unread_notifications_count }}
+              </span>
+              {% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg rounded-4 overflow-hidden" style="width: 330px; max-width: 90vw;">
+              <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+                <span class="fw-bold small">{{ t('notifications.title') }}</span>
+                {% if unread_notifications_count > 0 %}
+                <form method="POST" action="{{ url_for('core.mark_notifications_read') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" data-no-spinner class="btn btn-link btn-sm p-0 text-decoration-none small fw-semibold text-primary">
+                    {{ t('notifications.mark_all_read') }}
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+              <div style="max-height: 300px; overflow-y: auto;">
+                {% if recent_notifications %}
+                  {% for notif in recent_notifications %}
+                  <a href="{{ notif.link_url or '#' }}"
+                     class="d-block p-3 border-bottom text-decoration-none {{ 'bg-light' if not notif.is_read else '' }}">
+                    <div class="fw-semibold small text-dark mb-1">{{ t(notif.title_key, **notif.params) }}</div>
+                    <div class="small text-secondary">{{ t(notif.body_key, **notif.params) }}</div>
+                  </a>
+                  {% endfor %}
+                {% else %}
+                  <div class="p-4 text-center small text-muted">{{ t('notifications.empty') }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="icon-control-btn" data-theme-toggle aria-label="{{ t('nav.toggle_theme') }}" title="{{ t('nav.toggle_theme') }}">
+            <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+          </button>
+          <a href="{{ url_for('core.set_language', lang='en' if current_lang == 'fa' else 'fa', next=request.full_path.rstrip('?')) }}"
+             class="lang-pill">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            <span>{{ t('nav.switch_lang') }}</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="main-content" class="workspace-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ===================== PUBLIC SHELL (LANDING / ABOUT / AUTH) ===================== -->
+  <div class="public-shell">
+    <nav class="public-navbar py-2" aria-label="Main navigation">
+      <div class="container d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <a class="brand-lockup" href="{{ url_for('core.index') }}">
+          <span class="brand-emblem" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+          <span>{{ t('app.name') }}</span>
+        </a>
+
+        <div class="d-none d-md-flex align-items-center gap-1">
+          <a class="nav-pill-link {{ 'active' if request.endpoint == 'core.index' }}" href="{{ url_for('core.index') }}">{{ t('nav.home') }}</a>
+          <a class="nav-pill-link {{ 'active' if request.endpoint == 'core.about' }}" href="{{ url_for('core.about') }}">{{ t('nav.about') }}</a>
+          {% if current_user.is_authenticated %}
+            <a class="nav-pill-link" href="{{ url_for('student.view_courses') }}">{{ t('nav.courses') }}</a>
+          {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="icon-control-btn" data-theme-toggle aria-label="{{ t('nav.toggle_theme') }}" title="{{ t('nav.toggle_theme') }}">
+            <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+          </button>
+          <a href="{{ url_for('core.set_language', lang='en' if current_lang == 'fa' else 'fa', next=request.full_path.rstrip('?')) }}"
+             class="lang-pill">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            <span>{{ t('nav.switch_lang') }}</span>
+          </a>
+
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('admin.dashboard') if current_user.is_admin() else (url_for('instructor.dashboard') if current_user.is_instructor() else url_for('student.my_schedule')) }}"
+               class="btn btn-sm btn-brand">
+              {{ t('home.cta_dashboard') }}
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-soft">{{ t('nav.login') }}</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-brand">{{ t('nav.register') }}</a>
+          {% endif %}
+        </div>
+      </div>
     </nav>
 
-    <main id="main-content" class="container my-5">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        {% for category, message in messages %}
-        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show"
-            role="alert" aria-live="polite" data-aos="zoom-in" data-aos-duration="600">
-            {% if category == 'success' %}
-            <i class="bi bi-check-circle-fill me-2 fs-4 text-success"></i>
-            {% elif category == 'warning' %}
-            <i class="bi bi-exclamation-triangle-fill me-2 fs-4 text-warning"></i>
-            {% elif category == 'error' %}
-            <i class="bi bi-exclamation-octagon-fill me-2 fs-4 text-danger"></i>
-            {% else %}
-            <i class="bi bi-info-circle-fill me-2 fs-4 text-info"></i>
-            {% endif %}
-            <div>{{ message }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {% endfor %}
-        {% endif %}
-        {% endwith %}
-
-        {% block content %}{% endblock %}
+    <main id="main-content" class="container py-4 py-lg-5">
+      {{ self.content() }}
     </main>
 
-    {% block footer %}
-    <footer class="text-center text-lg-start">
-        <div class="container p-4">
-            <div class="row">
-                <div class="col-lg-6 col-md-12 mb-4 mb-md-0">
-                    <h5 class="text-uppercase">Course Registration Portal</h5>
-                    <p class="lead">
-                        Empowering academic journeys at Guilan University with a seamless and modern course registration
-                        experience.
-                    </p>
-                </div>
-                <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
-                    <h5 class="text-uppercase">Links</h5>
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-2"><a href="{{ url_for('core.index') }}">Home</a></li>
-                        <li class="mb-2"><a href="{{ url_for('core.about') }}">About</a></li>
-                    </ul>
-                </div>
-                <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
-                    <h5 class="text-uppercase">Contact</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><i class="bi bi-geo-alt-fill me-2"></i> Rasht, Iran</li>
-                        <li class="mb-2"><i class="bi bi-envelope-fill me-2"></i> support@guilan.ac.ir</li>
-                    </ul>
-                </div>
+    <footer class="public-footer py-5">
+      <div class="container">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-6">
+            <div class="brand-lockup mb-2">
+              <span class="brand-emblem" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+              <span>{{ t('app.name') }}</span>
             </div>
+            <p class="small text-muted mb-0" style="max-width: 440px;">{{ t('app.footer_desc') }}</p>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fw-bold small mb-2 text-uppercase text-muted" style="letter-spacing:0.06em;">{{ t('nav.quick_links') }}</div>
+            <div class="d-flex flex-column gap-2 small">
+              <a href="{{ url_for('core.index') }}" class="text-decoration-none text-secondary">{{ t('nav.home') }}</a>
+              <a href="{{ url_for('core.about') }}" class="text-decoration-none text-secondary">{{ t('nav.about') }}</a>
+              <a href="{{ url_for('api.health') }}" class="text-decoration-none text-secondary font-mono-code">/api/v1/health</a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fw-bold small mb-2 text-uppercase text-muted" style="letter-spacing:0.06em;">{{ t('nav.contact') }}</div>
+            <div class="d-flex flex-column gap-2 small text-secondary">
+              <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ t('app.location') }}</span>
+              <span dir="ltr"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ t('app.support_email') }}</span>
+            </div>
+          </div>
         </div>
-        <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.2);">
-            &copy;
-            <script>document.write(new Date().getFullYear())</script>
-            <a class="text-reset fw-bold" href="https://guilan.ac.ir/">Guilan University</a>. All rights reserved.
+        <hr class="my-4 opacity-25" />
+        <div class="d-flex justify-content-between flex-wrap small text-muted">
+          <span>&copy; 2026 {{ t('app.university') }}. {{ t('app.rights') }}</span>
+          <span class="font-mono-code">v2.1</span>
         </div>
+      </div>
     </footer>
-    {% endblock %}
+  </div>
+  {% endif %}
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
-        crossorigin="anonymous"></script>
-
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            if (typeof AOS !== 'undefined') {
-                AOS.init({
-                    duration: 800,
-                    easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
-                    once: true,
-                    offset: 100,
-                    delay: 100
-                });
-            }
-            const buttons = document.querySelectorAll('.btn');
-            buttons.forEach(button => {
-                if (!button.classList.contains('btn-shine')) {
-                    button.classList.add('btn-shine');
-                }
-            });
-
-            function createConfetti() {
-                const confettiContainer = document.createElement('div');
-                confettiContainer.style.position = 'fixed';
-                confettiContainer.style.top = '0';
-                confettiContainer.style.left = '0';
-                confettiContainer.style.width = '100%';
-                confettiContainer.style.height = '100%';
-                confettiContainer.style.pointerEvents = 'none';
-                confettiContainer.style.zIndex = '9998';
-                document.body.appendChild(confettiContainer);
-
-                const colors = ['#2563eb', '#7e22ce', '#ea580c', '#10b981', '#f59e0b'];
-                const confettiCount = 150;
-
-                for (let i = 0; i < confettiCount; i++) {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti';
-                    confetti.style.left = Math.random() * 100 + 'vw';
-                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                    confetti.style.width = (Math.random() * 10 + 5) + 'px';
-                    confetti.style.height = (Math.random() * 10 + 5) + 'px';
-                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
-                    confettiContainer.appendChild(confetti);
-
-                    const animation = confetti.animate([
-                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
-                        { transform: `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
-                    ], {
-                        duration: Math.random() * 3000 + 2000,
-                        easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
-                    });
-
-                    animation.onfinish = () => {
-                        confetti.remove();
-                    };
-                }
-
-                setTimeout(() => {
-                    confettiContainer.remove();
-                }, 5000);
-            }
-
-            const successAlerts = document.querySelectorAll('.alert-success');
-            if (successAlerts.length > 0) {
-                createConfetti();
-            }
-        });
-    </script>
-
-    <script>
-        if (typeof bootstrap === 'undefined') {
-            console.warn('Bootstrap failed to load from CDN.');
-        }
-    </script>
-
-    <noscript>
-        <div class="alert alert-warning text-center container mt-3">
-            <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>Please enable JavaScript to use all features of
-            this premium site.
+  <!-- Accessible Custom Confirm Modal (Replaces native window.confirm) -->
+  <div class="modal fade" id="portalConfirmModal" tabindex="-1" aria-labelledby="portalConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content rounded-4 shadow-lg border">
+        <div class="modal-body p-4 text-center">
+          <div class="kpi-badge-icon kpi-rose mx-auto mb-3" style="width:48px;height:48px;" aria-hidden="true">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          </div>
+          <h5 class="fw-bold mb-2" id="portalConfirmTitle">{{ t('common.confirm_title') }}</h5>
+          <p class="small text-secondary mb-4" id="portalConfirmMessage"></p>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-soft btn-sm flex-grow-1" data-bs-dismiss="modal">{{ t('common.cancel') }}</button>
+            <button type="button" id="portalConfirmProceed" class="btn btn-danger btn-sm flex-grow-1 rounded-3 fw-semibold">
+              {{ t('common.confirm_proceed') }}
+            </button>
+          </div>
         </div>
-    </noscript>
+      </div>
+    </div>
+  </div>
 
-    {% block scripts %}{% endblock %}
+  <!-- Spotlight Command Palette Modal (Ctrl+K) -->
+  {% if current_user.is_authenticated %}
+  <div class="modal fade cmd-dialog" id="commandPaletteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="cmd-input-row">
+          <i class="bi bi-search text-muted" aria-hidden="true"></i>
+          <input id="commandPaletteInput" type="text" class="cmd-input"
+                 placeholder="{{ t('nav.command_placeholder') }}" autocomplete="off" />
+          <span class="kbd-hint" dir="ltr">ESC</span>
+        </div>
+        <div id="commandPaletteList" class="cmd-list">
+          {% if current_user.is_admin() %}
+            <a href="{{ url_for('admin.dashboard') }}" class="cmd-item" data-keywords="admin kpi analytics dashboard">
+              <span><i class="bi bi-grid-1x2-fill me-2" aria-hidden="true"></i>{{ t('nav.admin_dashboard') }}</span>
+              <span class="kbd-hint">Admin</span>
+            </a>
+            <a href="{{ url_for('admin.manage_courses') }}" class="cmd-item" data-keywords="courses add edit manage">
+              <span><i class="bi bi-journal-bookmark-fill me-2" aria-hidden="true"></i>{{ t('nav.manage_courses') }}</span>
+              <span class="kbd-hint">Admin</span>
+            </a>
+            <a href="{{ url_for('admin.manage_users') }}" class="cmd-item" data-keywords="users roles instructor">
+              <span><i class="bi bi-people-fill me-2" aria-hidden="true"></i>{{ t('nav.manage_users') }}</span>
+              <span class="kbd-hint">Admin</span>
+            </a>
+            <a href="{{ url_for('admin.manage_terms') }}" class="cmd-item" data-keywords="terms semester registration">
+              <span><i class="bi bi-calendar-range-fill me-2" aria-hidden="true"></i>{{ t('nav.manage_terms') }}</span>
+              <span class="kbd-hint">Admin</span>
+            </a>
+            <a href="{{ url_for('admin.audit_logs') }}" class="cmd-item" data-keywords="audit security logs">
+              <span><i class="bi bi-shield-check me-2" aria-hidden="true"></i>{{ t('nav.audit_logs') }}</span>
+              <span class="kbd-hint">Audit</span>
+            </a>
+          {% elif current_user.is_instructor() %}
+            <a href="{{ url_for('instructor.dashboard') }}" class="cmd-item" data-keywords="instructor teaching roster">
+              <span><i class="bi bi-easel2-fill me-2" aria-hidden="true"></i>{{ t('nav.instructor_dashboard') }}</span>
+              <span class="kbd-hint">Faculty</span>
+            </a>
+          {% elif current_user.is_student() %}
+            <a href="{{ url_for('student.my_schedule') }}" class="cmd-item" data-keywords="schedule timetable ics calendar">
+              <span><i class="bi bi-calendar3-week-fill me-2" aria-hidden="true"></i>{{ t('nav.schedule') }}</span>
+              <span class="kbd-hint">Student</span>
+            </a>
+          {% endif %}
+          <a href="{{ url_for('student.view_courses') }}" class="cmd-item" data-keywords="catalog courses search enroll">
+            <span><i class="bi bi-compass-fill me-2" aria-hidden="true"></i>{{ t('nav.courses') }}</span>
+            <span class="kbd-hint">Catalog</span>
+          </a>
+          <a href="{{ url_for('auth.account') }}" class="cmd-item" data-keywords="account profile password settings">
+            <span><i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ t('nav.account') }}</span>
+            <span class="kbd-hint">Profile</span>
+          </a>
+          <button type="button" class="cmd-item" data-cmd-action="toggle-theme" data-keywords="dark light theme appearance">
+            <span><i class="bi bi-moon-stars-fill me-2" aria-hidden="true"></i>{{ t('nav.command_switch_theme') }}</span>
+            <span class="kbd-hint">Theme</span>
+          </button>
+          <a href="{{ url_for('core.set_language', lang='en' if current_lang == 'fa' else 'fa', next=request.full_path.rstrip('?')) }}"
+             class="cmd-item" data-keywords="language persian english rtl ltr fa en">
+            <span><i class="bi bi-translate me-2" aria-hidden="true"></i>{{ t('nav.command_switch_lang') }}</span>
+            <span class="kbd-hint">{{ 'EN' if current_lang == 'fa' else 'FA' }}</span>
+          </a>
+        </div>
+        <div id="commandPaletteEmpty" class="p-4 text-center small text-muted d-none">
+          {{ t('nav.command_no_results') }}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
 </body>
-
 </html>

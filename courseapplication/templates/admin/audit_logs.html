@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty %}
+{% block title %}{{ t('admin.audit_title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('admin.audit_title') }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('admin.audit_title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('admin.audit_subtitle') }}</p>
+  </div>
+  <form method="GET" class="d-flex gap-2 align-items-center">
+    <select name="action" class="form-select form-select-sm" style="min-width: 210px;">
+      <option value="">{{ t('admin.audit_all_actions') }}</option>
+      {% for act in pagination.available_actions %}
+      <option value="{{ act }}" {{ 'selected' if selected_action == act }}>{{ act }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-brand btn-sm text-nowrap">{{ t('courses.filter_btn') }}</button>
+  </form>
+</div>
+
+{% if pagination.items %}
+<div class="bento-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover portal-table mb-0">
+      <thead>
+        <tr>
+          <th>{{ t('admin.audit_time') }}</th>
+          <th>{{ t('admin.audit_actor') }}</th>
+          <th>{{ t('admin.audit_action') }}</th>
+          <th>{{ t('admin.audit_target') }}</th>
+          <th>{{ t('admin.audit_ip') }}</th>
+          <th>{{ t('admin.audit_details') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in pagination.items %}
+        <tr>
+          <td class="font-mono-code small text-muted text-nowrap" dir="ltr">
+            {{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+          </td>
+          <td class="fw-semibold small font-mono-code" dir="ltr">@{{ log.actor_username }}</td>
+          <td><span class="code-chip">{{ log.action }}</span></td>
+          <td class="small font-mono-code">{{ log.target_type }}{{ '#' ~ log.target_id if log.target_id else '' }}</td>
+          <td class="font-mono-code small text-muted" dir="ltr">{{ log.ip_address or '—' }}</td>
+          <td class="small text-secondary">{{ log.details }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav aria-label="Pagination" class="mt-4 d-flex justify-content-between align-items-center">
+  <span class="small text-muted">{{ t('common.page_info', page=pagination.page, pages=pagination.pages) }}</span>
+  <ul class="pagination pagination-sm mb-0 gap-1">
+    <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+      <a class="page-link rounded-3" href="{{ url_for('admin.audit_logs', page=pagination.page - 1, action=selected_action or None) }}">{{ t('common.previous') }}</a>
+    </li>
+    <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+      <a class="page-link rounded-3" href="{{ url_for('admin.audit_logs', page=pagination.page + 1, action=selected_action or None) }}">{{ t('common.next') }}</a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% else %}
+  {{ render_empty('bi-shield-check', t('admin.audit_title'), t('admin.audit_empty')) }}
+{% endif %}
+{% endblock %}

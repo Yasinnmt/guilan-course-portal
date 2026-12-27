@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_field_errors %}
+{% block title %}{{ t('auth.register_title') }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="bento-card p-4 p-md-5">
+      <div class="mb-4">
+        <span class="role-pill role-pill-student mb-2">{{ format_role('student') }}</span>
+        <h1 class="h3 fw-bold mb-1 display-heading">{{ t('auth.register_title') }}</h1>
+        <p class="small text-muted mb-0">{{ t('auth.register_subtitle') }}</p>
+      </div>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.full_name.id }}">{{ t('auth.full_name') }}</label>
+          {{ form.full_name(class="form-control py-2") }}
+          {{ render_field_errors(form.full_name) }}
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.username.id }}">{{ t('auth.username') }}</label>
+            {{ form.username(class="form-control py-2", dir="ltr") }}
+            {{ render_field_errors(form.username) }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.email.id }}">{{ t('auth.email') }}</label>
+            {{ form.email(class="form-control py-2", dir="ltr") }}
+            {{ render_field_errors(form.email) }}
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.password.id }}">{{ t('auth.password') }}</label>
+            {{ form.password(class="form-control py-2", dir="ltr") }}
+            {{ render_field_errors(form.password) }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.pass_confirm.id }}">{{ t('auth.password_confirm') }}</label>
+            {{ form.pass_confirm(class="form-control py-2", dir="ltr") }}
+            {{ render_field_errors(form.pass_confirm) }}
+          </div>
+        </div>
+
+        <div class="p-3 rounded-3 bg-light border small text-secondary mb-4 d-flex gap-2">
+          <i class="bi bi-shield-check text-primary mt-1" aria-hidden="true"></i>
+          <span>{{ t('auth.role_note') }}</span>
+        </div>
+
+        <button type="submit" class="btn btn-brand w-100 py-2">
+          {{ t('auth.submit_register') }}
+        </button>
+      </form>
+
+      <div class="text-center mt-4 small">
+        <span class="text-muted">{{ t('auth.have_account') }}</span>
+        <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none">{{ t('nav.login') }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

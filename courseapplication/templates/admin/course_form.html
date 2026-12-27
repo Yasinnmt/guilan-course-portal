@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_field_errors %}
+{% block title %}{{ t('admin.edit_course') if is_edit else t('admin.add_course') }}{% endblock %}
+{% block page_topbar_title %}{{ t('admin.edit_course') if is_edit else t('admin.add_course') }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="h3 fw-bold mb-0 display-heading">{{ t('admin.edit_course') if is_edit else t('admin.add_course') }}</h1>
+      <a href="{{ url_for('admin.manage_courses') }}" class="btn btn-sm btn-soft">{{ t('common.back') }}</a>
+    </div>
+
+    <div class="bento-card p-4 p-md-5">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.code.id }}">{{ t('courses.code') }}</label>
+            {{ form.code(class="form-control font-mono-code", placeholder="CS201", dir="ltr") }}
+            {{ render_field_errors(form.code) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.credits.id }}">{{ t('courses.credits') }}</label>
+            {{ form.credits(class="form-control", type="number", min="1", max="4") }}
+            {{ render_field_errors(form.credits) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.capacity.id }}">{{ t('courses.capacity') }}</label>
+            {{ form.capacity(class="form-control", type="number", min="1") }}
+            {{ render_field_errors(form.capacity) }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.title_fa.id }}">{{ t('courses.title_fa') }}</label>
+            {{ form.title_fa(class="form-control", dir="rtl") }}
+            {{ render_field_errors(form.title_fa) }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.title_en.id }}">{{ t('courses.title_en') }}</label>
+            {{ form.title_en(class="form-control", dir="ltr") }}
+            {{ render_field_errors(form.title_en) }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.description_fa.id }}">{{ t('courses.description_fa') }}</label>
+            {{ form.description_fa(class="form-control", rows="3", dir="rtl") }}
+            {{ render_field_errors(form.description_fa) }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="{{ form.description_en.id }}">{{ t('courses.description_en') }}</label>
+            {{ form.description_en(class="form-control", rows="3", dir="ltr") }}
+            {{ render_field_errors(form.description_en) }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.day_of_week.id }}">{{ t('courses.day') }}</label>
+            {{ form.day_of_week(class="form-select") }}
+            {{ render_field_errors(form.day_of_week) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.start_time.id }}">{{ t('courses.start_time') }}</label>
+            {{ form.start_time(class="form-control font-mono-code", type="time") }}
+            {{ render_field_errors(form.start_time) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.end_time.id }}">{{ t('courses.end_time') }}</label>
+            {{ form.end_time(class="form-control font-mono-code", type="time") }}
+            {{ render_field_errors(form.end_time) }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.instructor_id.id }}">{{ t('courses.instructor') }}</label>
+            {{ form.instructor_id(class="form-select") }}
+            {{ render_field_errors(form.instructor_id) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.prerequisite_id.id }}">{{ t('courses.prerequisite') }}</label>
+            {{ form.prerequisite_id(class="form-select") }}
+            {{ render_field_errors(form.prerequisite_id) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold" for="{{ form.tuition_fee.id }}">{{ t('courses.tuition_fee') }}</label>
+            {{ form.tuition_fee(class="form-control font-mono-code", type="number", min="0") }}
+            {{ render_field_errors(form.tuition_fee) }}
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-brand px-4">
+            <i class="bi bi-check2 me-1" aria-hidden="true"></i>{{ t('admin.save_course') }}
+          </button>
+          <a href="{{ url_for('admin.manage_courses') }}" class="btn btn-soft">{{ t('common.cancel') }}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

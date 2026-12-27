@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty %}
+{% block title %}{{ t('contents.title') }} — {{ course.code }}{% endblock %}
+{% block page_topbar_title %}{{ t('contents.title') }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <span class="code-chip mb-2">{{ course.code }}</span>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('contents.title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('contents.subtitle', course=course.localized_title(current_lang)) }}</p>
+  </div>
+  <a href="{{ url_for('student.my_schedule') if current_user.is_student() else url_for('student.view_courses') }}"
+     class="btn btn-sm btn-soft">
+    {{ t('common.back') }}
+  </a>
+</div>
+
+{% if contents %}
+<div class="row g-4">
+  {% for item in contents %}
+  <div class="col-lg-6">
+    <div class="bento-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <h5 class="fw-bold mb-0">{{ item.title }}</h5>
+        <span class="code-chip">{{ format_content_type(item.content_type) }}</span>
+      </div>
+
+      {% if item.content_type == 'text' %}
+        <p class="text-secondary small mb-0" style="white-space: pre-line;">{{ item.content_body }}</p>
+      {% elif item.content_type == 'video' %}
+        {% set embed = embed_urls.get(item.id) %}
+        {% if embed %}
+          <div class="ratio ratio-16x9 mb-3 rounded-3 overflow-hidden border">
+            <iframe src="{{ embed }}" title="{{ item.title }}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        {% endif %}
+        <div class="mt-auto">
+          <a href="{{ item.content_body }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-brand">
+            <i class="bi bi-play-circle me-1" aria-hidden="true"></i>{{ t('contents.watch_video') }}
+          </a>
+        </div>
+      {% elif item.content_type == 'file' %}
+        <div class="mt-auto">
+          <a href="{{ url_for('student.download_content', content_id=item.id) }}" class="btn btn-sm btn-brand">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>{{ t('contents.download_btn') }} ({{ item.original_filename }})
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  {{ render_empty('bi-folder2-open', t('contents.empty_title'), t('contents.empty_desc')) }}
+{% endif %}
+{% endblock %}

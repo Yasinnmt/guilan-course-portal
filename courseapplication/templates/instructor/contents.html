@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty %}
+{% block title %}{{ t('contents.title') }} — {{ course.code }}{% endblock %}
+{% block page_topbar_title %}{{ t('contents.title') }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <span class="code-chip mb-2">{{ course.code }}</span>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('contents.title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('contents.subtitle', course=course.localized_title(current_lang)) }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('instructor.add_content', course_id=course.id) }}" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i><span>{{ t('contents.add_title') }}</span>
+    </a>
+    <a href="{{ url_for('admin.manage_courses') if current_user.is_admin() else url_for('instructor.dashboard') }}" class="btn btn-soft btn-sm">
+      {{ t('common.back') }}
+    </a>
+  </div>
+</div>
+
+{% if contents %}
+<div class="row g-4">
+  {% for item in contents %}
+  <div class="col-lg-6">
+    <div class="bento-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <h5 class="fw-bold mb-0">{{ item.title }}</h5>
+        <span class="code-chip">{{ format_content_type(item.content_type) }}</span>
+      </div>
+
+      {% if item.content_type == 'text' %}
+        <p class="text-secondary small mb-3" style="white-space: pre-line;">{{ item.content_body }}</p>
+      {% elif item.content_type == 'video' %}
+        {% set embed = embed_urls.get(item.id) %}
+        {% if embed %}
+          <div class="ratio ratio-16x9 mb-3 rounded-3 overflow-hidden border">
+            <iframe src="{{ embed }}" title="{{ item.title }}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        {% endif %}
+        <div class="mb-3">
+          <a href="{{ item.content_body }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-soft">
+            <i class="bi bi-play-circle me-1" aria-hidden="true"></i>{{ t('contents.watch_video') }}
+          </a>
+        </div>
+      {% elif item.content_type == 'file' %}
+        <div class="mb-3">
+          <a href="{{ url_for('student.download_content', content_id=item.id) }}" class="btn btn-sm btn-soft text-success">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>{{ t('contents.download_btn') }} ({{ item.original_filename }})
+          </a>
+        </div>
+      {% endif %}
+
+      <div class="mt-auto pt-3 border-top d-flex gap-2">
+        <a href="{{ url_for('instructor.edit_content', course_id=course.id, content_id=item.id) }}" class="btn btn-sm btn-soft text-primary">
+          <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ t('contents.edit_btn') }}
+        </a>
+        <form method="POST" action="{{ url_for('instructor.delete_content', course_id=course.id, content_id=item.id) }}"
+              data-confirm="{{ t('contents.delete_confirm', title=item.title) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-sm btn-soft text-danger">
+            <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ t('contents.delete_btn') }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  {% call render_empty('bi-folder2-open', t('contents.empty_title'), t('contents.empty_desc')) %}
+    <a href="{{ url_for('instructor.add_content', course_id=course.id) }}" class="btn btn-brand btn-sm">{{ t('contents.add_title') }}</a>
+  {% endcall %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-guilan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guilan_secret_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-guilan_portal}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-guilan} -d ${POSTGRES_DB:-guilan_portal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      FLASK_APP: app.py
+      FLASK_CONFIG: production
+      SECRET_KEY: ${SECRET_KEY:-replace-with-a-64-char-random-secret}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-guilan}:${POSTGRES_PASSWORD:-guilan_secret_change_me}@db:5432/${POSTGRES_DB:-guilan_portal}
+      RATELIMIT_STORAGE_URI: redis://redis:6379/0
+      ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-false}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      AUTO_SEED_DEMO: ${AUTO_SEED_DEMO:-true}
+      MAX_CREDITS_PER_TERM: "20"
+      DEFAULT_LANG: fa
+    volumes:
+      - portal_uploads:/app/instance/uploads
+
+volumes:
+  postgres_data:
+  portal_uploads:

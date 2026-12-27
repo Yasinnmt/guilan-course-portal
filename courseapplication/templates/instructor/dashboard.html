@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty %}
+{% block title %}{{ t('instructor.dashboard_title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('instructor.dashboard_title') }}{% endblock %}
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/timetable.css') }}" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('instructor.dashboard_title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('instructor.dashboard_subtitle') }}</p>
+  </div>
+  {% if current_user.is_instructor() and courses %}
+  <a href="{{ url_for('instructor.export_schedule_ics') }}" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1">
+    <i class="bi bi-calendar-plus" aria-hidden="true"></i><span>{{ t('schedule.export_ics') }}</span>
+  </a>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-tile">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('instructor.assigned_courses') }}</span>
+        <span class="kpi-badge-icon kpi-indigo" aria-hidden="true"><i class="bi bi-journal-bookmark-fill"></i></span>
+      </div>
+      <div class="kpi-value">{{ courses|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-tile">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('instructor.total_students') }}</span>
+        <span class="kpi-badge-icon kpi-emerald" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+      </div>
+      <div class="kpi-value">{{ total_students }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-tile">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted fw-medium">{{ t('instructor.teaching_hours') }}</span>
+        <span class="kpi-badge-icon kpi-amber" aria-hidden="true"><i class="bi bi-clock-fill"></i></span>
+      </div>
+      <div class="kpi-value">{{ t('schedule.hours_unit', hours=timetable.total_hours) }}</div>
+    </div>
+  </div>
+</div>
+
+{% if courses %}
+<div class="row g-4 mb-4">
+  {% for course in courses %}
+  {% set enrolled = seat_counts.get(course.id, 0) %}
+  <div class="col-md-6 col-lg-4">
+    <div class="course-card stagger-item">
+      <div class="course-card-accent day-accent-{{ course.day_of_week }}"></div>
+      <div class="p-4 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="code-chip">{{ course.code }}</span>
+          <span class="badge bg-light text-dark border font-mono-code">{{ enrolled }}/{{ course.capacity }}</span>
+        </div>
+        <h5 class="fw-bold mb-2">{{ course.localized_title(current_lang) }}</h5>
+        <div class="small text-secondary d-flex flex-column gap-1 mb-4">
+          <div><i class="bi bi-calendar-event me-1" aria-hidden="true"></i>{{ format_day(course.day_of_week) }} • <span class="font-mono-code" dir="ltr">{{ course.time_range_str }}</span></div>
+          <div><i class="bi bi-award me-1" aria-hidden="true"></i>{{ t('courses.credits_unit', count=course.credits) }}</div>
+        </div>
+        <div class="mt-auto d-flex gap-2">
+          <a href="{{ url_for('instructor.course_roster', course_id=course.id) }}" class="btn btn-sm btn-soft flex-grow-1">
+            <i class="bi bi-people me-1" aria-hidden="true"></i>{{ t('instructor.manage_roster') }}
+          </a>
+          <a href="{{ url_for('instructor.manage_contents', course_id=course.id) }}" class="btn btn-sm btn-brand flex-grow-1">
+            <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>{{ t('instructor.manage_materials') }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="d-lg-none mb-4">
+  <h2 class="h6 fw-bold mb-3">{{ t('schedule.timetable_view') }}</h2>
+  <div class="d-flex gap-2 overflow-auto pb-2 mb-3">
+    {% for d in timetable.days %}
+    <button type="button" class="mobile-day-pill {{ 'active' if loop.first }}" data-mobile-day="{{ d }}">
+      {{ format_day(d) }}
+      {% if timetable.schedule_by_day[d]|length > 0 %}
+        ({{ timetable.schedule_by_day[d]|length }})
+      {% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  {% for d in timetable.days %}
+  <div class="{{ '' if loop.first else 'd-none' }}" data-mobile-day-panel="{{ d }}">
+    {% if timetable.schedule_by_day[d] %}
+      <div class="d-flex flex-column gap-2">
+        {% for block in timetable.schedule_by_day[d] %}
+        <a href="{{ url_for('instructor.manage_contents', course_id=block.course.id) }}"
+           class="bento-card p-3 text-decoration-none d-flex justify-content-between align-items-center gap-2">
+          <div class="min-w-0">
+            <div class="fw-bold text-dark text-truncate">{{ block.course.localized_title(current_lang) }}</div>
+            <div class="small text-muted font-mono-code" dir="ltr">{{ block.course.time_range_str }}</div>
+          </div>
+          <span class="code-chip flex-shrink-0">{{ block.course.code }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="p-3 rounded-3 bg-light border small text-muted text-center">—</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="timetable-shell overflow-auto d-none d-lg-block">
+  <div class="timetable-grid">
+    <div class="timetable-header-cell">{{ t('courses.time') }}</div>
+    {% for d in timetable.days %}
+    <div class="timetable-header-cell">{{ format_day(d) }}</div>
+    {% endfor %}
+
+    <div class="timetable-time-col">
+      {% for hr in timetable.hours_axis %}
+      <div class="timetable-hour-label" style="top: {{ ((hr - 8) / 12) * 100 }}%;" dir="ltr">
+        {{ "%02d:00"|format(hr) }}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% for d in timetable.days %}
+    <div class="timetable-day-col">
+      {% for block in timetable.schedule_by_day[d] %}
+      <a href="{{ url_for('instructor.manage_contents', course_id=block.course.id) }}"
+         class="timetable-block block-color-{{ block.color_idx }}"
+         style="top: {{ block.top_pct }}%; height: {{ block.height_pct }}%;">
+        <div class="timetable-block-title">{{ block.course.localized_title(current_lang) }}</div>
+        <div class="timetable-block-meta" dir="ltr">{{ block.course.code }} • {{ block.course.time_range_str }}</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+  {{ render_empty('bi-easel', t('instructor.no_courses_title'), t('instructor.no_courses_desc')) }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_field_errors %}
+{% block title %}{{ t('admin.terms_title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('admin.terms_title') }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1 display-heading">{{ t('admin.terms_title') }}</h1>
+  <p class="text-muted small mb-0">{{ t('admin.terms_subtitle') }}</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="bento-card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover portal-table mb-0">
+          <thead>
+            <tr>
+              <th>{{ t('admin.term_code') }}</th>
+              <th>{{ t('admin.term_name') }}</th>
+              <th>{{ t('admin.term_status') }}</th>
+              <th class="text-end">{{ t('admin.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for term in terms %}
+            <tr>
+              <td><span class="code-chip">{{ term.code }}</span></td>
+              <td class="fw-semibold small">{{ term.localized_name(current_lang) }}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  {% if term.is_active %}
+                    <span class="prereq-pill-ok">{{ t('admin.term_active') }}</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary">{{ t('admin.term_archived') }}</span>
+                  {% endif %}
+                  {% if term.registration_open %}
+                    <span class="badge bg-primary-subtle text-primary">{{ t('courses.registration_open') }}</span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning">{{ t('courses.registration_closed_badge') }}</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="text-end text-nowrap">
+                {% if not term.is_active %}
+                <form method="POST" action="{{ url_for('admin.activate_term', term_id=term.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-soft text-success">{{ t('admin.activate_term') }}</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('admin.toggle_term_registration', term_id=term.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-soft">
+                    {{ t('admin.close_reg') if term.registration_open else t('admin.open_reg') }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="bento-card p-4">
+      <h2 class="h6 fw-bold mb-3">{{ t('admin.add_term') }}</h2>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.code.id }}">{{ t('admin.term_code') }}</label>
+          {{ form.code(class="form-control font-mono-code", placeholder="1405-2", dir="ltr") }}
+          {{ render_field_errors(form.code) }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.name_fa.id }}">{{ t('admin.term_name_fa') }}</label>
+          {{ form.name_fa(class="form-control", dir="rtl") }}
+          {{ render_field_errors(form.name_fa) }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ form.name_en.id }}">{{ t('admin.term_name_en') }}</label>
+          {{ form.name_en(class="form-control", dir="ltr") }}
+          {{ render_field_errors(form.name_en) }}
+        </div>
+        <div class="form-check mb-2">
+          {{ form.is_active(class="form-check-input") }}
+          <label class="form-check-label small" for="{{ form.is_active.id }}">{{ t('admin.activate_term') }}</label>
+        </div>
+        <div class="form-check mb-4">
+          {{ form.registration_open(class="form-check-input") }}
+          <label class="form-check-label small" for="{{ form.registration_open.id }}">{{ t('courses.registration_open') }}</label>
+        </div>
+        <button type="submit" class="btn btn-brand w-100">{{ t('admin.add_term') }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

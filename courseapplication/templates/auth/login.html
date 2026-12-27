@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_field_errors %}
+{% block title %}{{ t('auth.login_title') }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="{{ 'col-xl-10' if enable_demo_accounts else 'col-md-7 col-lg-5' }}">
+    <div class="{{ 'auth-split' if enable_demo_accounts else 'bento-card overflow-hidden' }}">
+      <!-- Sign-In Form Pane -->
+      <div class="auth-form-pane">
+        <div class="mb-4">
+          <span class="code-chip mb-2">{{ t('app.university') }}</span>
+          <h1 class="h3 fw-bold mb-1 display-heading">{{ t('auth.login_title') }}</h1>
+          <p class="small text-muted mb-0">{{ t('auth.login_subtitle') }}</p>
+        </div>
+
+        <form id="loginForm" method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="{{ form.email.id }}">{{ t('auth.email') }}</label>
+            {{ form.email(class="form-control py-2", id="email", placeholder="name@guilan.ac.ir", dir="ltr", autocomplete="email") }}
+            {{ render_field_errors(form.email) }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="{{ form.password.id }}">{{ t('auth.password') }}</label>
+            <div class="input-group">
+              {{ form.password(class="form-control py-2", id="password", dir="ltr", autocomplete="current-password") }}
+              <button type="button" class="btn btn-soft px-3" data-toggle-password="password" aria-label="Show password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            {{ render_field_errors(form.password) }}
+          </div>
+
+          <div class="form-check mb-4">
+            {{ form.remember(class="form-check-input") }}
+            <label class="form-check-label small text-secondary" for="{{ form.remember.id }}">{{ t('auth.remember_me') }}</label>
+          </div>
+
+          <button type="submit" class="btn btn-brand w-100 py-2">
+            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>{{ t('auth.submit_login') }}
+          </button>
+        </form>
+
+        <div class="text-center mt-4 small">
+          <span class="text-muted">{{ t('auth.no_account') }}</span>
+          <a href="{{ url_for('auth.register') }}" class="fw-semibold text-decoration-none">{{ t('nav.register') }}</a>
+        </div>
+      </div>
+
+      {% if enable_demo_accounts %}
+      <!-- Interactive 1-Click Demo Role Switcher Pane (Disabled in ProductionConfig) -->
+      <div class="auth-demo-pane">
+        <div class="mb-3">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-lightning-charge-fill text-warning" aria-hidden="true"></i>
+            <h2 class="h6 fw-bold mb-0">{{ t('auth.demo_hint') }}</h2>
+          </div>
+          <p class="small text-muted mb-0">{{ t('auth.demo_subtitle') }}</p>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          <button type="button" class="demo-role-card" data-demo-role="admin"
+                  data-demo-email="admin@guilan.ac.ir" data-demo-password="Admin@1234">
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="role-pill role-pill-admin">{{ format_role('admin') }}</span>
+                <span class="font-mono-code small text-muted" dir="ltr">admin@guilan.ac.ir</span>
+              </div>
+              <div class="small text-secondary">{{ t('auth.demo_admin_desc') }}</div>
+            </div>
+            <span class="btn btn-sm btn-soft flex-shrink-0">{{ t('auth.demo_use_btn') }}</span>
+          </button>
+
+          <button type="button" class="demo-role-card" data-demo-role="instructor"
+                  data-demo-email="rezaei@guilan.ac.ir" data-demo-password="Instructor@1234">
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="role-pill role-pill-instructor">{{ format_role('instructor') }}</span>
+                <span class="font-mono-code small text-muted" dir="ltr">rezaei@guilan.ac.ir</span>
+              </div>
+              <div class="small text-secondary">{{ t('auth.demo_instructor_desc') }}</div>
+            </div>
+            <span class="btn btn-sm btn-soft flex-shrink-0">{{ t('auth.demo_use_btn') }}</span>
+          </button>
+
+          <button type="button" class="demo-role-card" data-demo-role="student"
+                  data-demo-email="yasin@guilan.ac.ir" data-demo-password="Student@1234">
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="role-pill role-pill-student">{{ format_role('student') }}</span>
+                <span class="font-mono-code small text-muted" dir="ltr">yasin@guilan.ac.ir</span>
+              </div>
+              <div class="small text-secondary">{{ t('auth.demo_student_yasin_desc') }}</div>
+            </div>
+            <span class="btn btn-sm btn-soft flex-shrink-0">{{ t('auth.demo_use_btn') }}</span>
+          </button>
+
+          <button type="button" class="demo-role-card" data-demo-role="student2"
+                  data-demo-email="sara@guilan.ac.ir" data-demo-password="Student@1234">
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="role-pill role-pill-student">{{ format_role('student') }}</span>
+                <span class="font-mono-code small text-muted" dir="ltr">sara@guilan.ac.ir</span>
+              </div>
+              <div class="small text-secondary">{{ t('auth.demo_student_sara_desc') }}</div>
+            </div>
+            <span class="btn btn-sm btn-soft flex-shrink-0">{{ t('auth.demo_use_btn') }}</span>
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

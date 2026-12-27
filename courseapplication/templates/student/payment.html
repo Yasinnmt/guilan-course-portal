@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t('payment.title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('payment.title') }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-9 col-lg-6">
+    <div class="bento-card p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <span class="kpi-badge-icon kpi-emerald" aria-hidden="true"><i class="bi bi-credit-card-2-front-fill"></i></span>
+        <div>
+          <h1 class="h4 fw-bold mb-0 display-heading">{{ t('payment.title') }}</h1>
+          <p class="small text-muted mb-0">{{ t('payment.subtitle') }}</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-4 bg-light border mb-4">
+        <div class="small text-muted fw-semibold text-uppercase mb-2">{{ t('payment.summary_title') }}</div>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <span class="fw-bold">{{ course.localized_title(current_lang) }}</span>
+          <span class="code-chip">{{ course.code }}</span>
+        </div>
+        <div class="small text-secondary mb-3">
+          {{ format_day(course.day_of_week) }} • <span class="font-mono-code" dir="ltr">{{ course.time_range_str }}</span> •
+          {{ t('courses.credits_unit', count=course.credits) }}
+        </div>
+        <div class="d-flex justify-content-between pt-3 border-top fw-bold fs-5">
+          <span>{{ t('courses.tuition_fee') }}</span>
+          <span class="text-primary">
+            {{ t('courses.tuition_toman', amount=course.tuition_fee) if course.tuition_fee > 0 else t('courses.free') }}
+          </span>
+        </div>
+      </div>
+
+      <form method="POST" class="d-grid gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" name="result" value="success" class="btn btn-brand btn-lg">
+          <i class="bi bi-check-circle me-1" aria-hidden="true"></i>{{ t('payment.simulate_success') }}
+        </button>
+        <button type="submit" name="result" value="failure" class="btn btn-soft text-danger">
+          <i class="bi bi-x-circle me-1" aria-hidden="true"></i>{{ t('payment.simulate_fail') }}
+        </button>
+      </form>
+
+      <div class="text-center mt-3">
+        <a href="{{ url_for('student.view_courses') }}" class="small text-muted text-decoration-none">
+          {{ t('payment.cancel') }}
+        </a>
+      </div>
+
+      <div class="p-3 rounded-3 bg-light border small text-center text-muted mt-4 mb-0">
+        <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>{{ t('payment.sandbox_note') }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

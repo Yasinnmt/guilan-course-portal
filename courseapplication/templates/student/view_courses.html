@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import render_empty, render_pagination %}
+{% block title %}{{ t('courses.catalog_title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('courses.catalog_title') }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('courses.catalog_title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('courses.catalog_subtitle') }}</p>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    {% if active_term %}
+      <span class="{{ 'prereq-pill-ok' if active_term.registration_open else 'prereq-pill-lock' }}">
+        <i class="bi {{ 'bi-unlock-fill' if active_term.registration_open else 'bi-lock-fill' }}" aria-hidden="true"></i>
+        {{ t('courses.active_term_badge', term=active_term.localized_name(current_lang)) }}
+      </span>
+    {% endif %}
+    <span class="code-chip px-3 py-2">{{ t('courses.total_listed', count=pagination.total) }}</span>
+  </div>
+</div>
+
+<!-- Search & Instant Status Segmented Controls -->
+<div class="bento-card p-3 mb-4">
+  <form method="GET" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <input type="text" name="q" value="{{ q }}" class="form-control border-start-0" placeholder="{{ t('courses.search_placeholder') }}" />
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="day" class="form-select">
+        <option value="">{{ t('courses.all_days') }}</option>
+        {% for d in days %}
+        <option value="{{ d }}" {{ 'selected' if day == d }}>{{ format_day(d) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-brand btn-sm flex-grow-1 text-nowrap">{{ t('courses.filter_btn') }}</button>
+      <a href="{{ url_for('student.view_courses') }}" class="btn btn-soft btn-sm px-3 text-nowrap">{{ t('courses.reset_btn') }}</a>
+    </div>
+  </form>
+
+  {% if current_user.is_student() and pagination.items %}
+  <div class="pt-3 mt-3 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div class="segmented-control" role="group" aria-label="Status filter">
+      <button type="button" class="segmented-btn active" data-course-filter="all">{{ t('courses.filter_all') }}</button>
+      <button type="button" class="segmented-btn" data-course-filter="available">{{ t('courses.filter_available') }}</button>
+      <button type="button" class="segmented-btn" data-course-filter="enrolled">{{ t('courses.filter_enrolled') }}</button>
+      <button type="button" class="segmented-btn" data-course-filter="passed">{{ t('courses.filter_passed') }}</button>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if pagination.items %}
+<div class="row g-4">
+  {% for course in pagination.items %}
+  {% set enrolled = pagination.seat_counts.get(course.id, 0) %}
+  {% set available = [0, course.capacity - enrolled]|max %}
+  {% set fill_pct = ((enrolled / course.capacity) * 100)|round(0)|int if course.capacity else 100 %}
+  {% set card_state = 'passed' if course.id in passed_ids else ('enrolled' if course.id in enrolled_ids else 'available') %}
+  <div class="col-md-6 col-xl-4" data-course-card-item data-course-state="{{ card_state }}">
+    <div class="course-card stagger-item">
+      <div class="course-card-accent day-accent-{{ course.day_of_week }}"></div>
+      <div class="p-4 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <span class="code-chip">{{ course.code }}</span>
+          <span class="badge bg-light text-dark border tabular-nums">{{ t('courses.credits_unit', count=course.credits) }}</span>
+        </div>
+
+        <h5 class="fw-bold mb-1">{{ course.localized_title(current_lang) }}</h5>
+        {% if course.localized_description(current_lang) %}
+          <p class="small text-muted mb-3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+            {{ course.localized_description(current_lang) }}
+          </p>
+        {% endif %}
+
+        <!-- Live Prerequisite Indicator -->
+        {% if course.prerequisite %}
+          <div class="mb-3">
+            {% if current_user.is_student() and course.prerequisite_id in passed_ids %}
+              <span class="prereq-pill-ok">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                {{ t('courses.prereq_met') }} ({{ course.prerequisite.code }})
+              </span>
+            {% else %}
+              <span class="prereq-pill-lock">
+                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                {{ t('courses.prereq_missing', code=course.prerequisite.code) }}
+              </span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="small d-flex flex-column gap-2 mb-3 text-secondary">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-person-badge text-primary" aria-hidden="true"></i>
+            <span class="text-truncate">{{ course.instructor.full_name if course.instructor else t('courses.unassigned') }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-calendar-week text-primary" aria-hidden="true"></i>
+            <span>{{ format_day(course.day_of_week) }} • <span class="font-mono-code" dir="ltr">{{ course.time_range_str }}</span></span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-cash-coin text-primary" aria-hidden="true"></i>
+            <span class="fw-semibold tabular-nums">{{ t('courses.tuition_toman', amount=course.tuition_fee) if course.tuition_fee > 0 else t('courses.free') }}</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>{{ t('courses.seats_left', available=available, total=course.capacity) }}</span>
+            <span class="font-mono-code">{{ fill_pct }}%</span>
+          </div>
+          <div class="bullet-track">
+            <div class="bullet-fill {{ 'bg-danger' if fill_pct >= 90 else ('bg-warning' if fill_pct >= 65 else 'bg-success') }}"
+                 style="width: {{ fill_pct }}%;"></div>
+          </div>
+        </div>
+
+        <div class="mt-auto d-flex gap-2">
+          <button type="button" class="btn btn-soft btn-sm px-3 flex-shrink-0"
+                  data-inspect-course
+                  data-code="{{ course.code }}"
+                  data-title="{{ course.localized_title(current_lang) }}"
+                  data-desc="{{ course.localized_description(current_lang) }}"
+                  data-instructor="{{ course.instructor.full_name if course.instructor else t('courses.unassigned') }}"
+                  data-schedule="{{ format_day(course.day_of_week) }} • {{ course.time_range_str }}"
+                  data-credits="{{ t('courses.credits_unit', count=course.credits) }}"
+                  data-prereq="{{ course.prerequisite.localized_title(current_lang) if course.prerequisite else t('courses.no_prerequisite') }}"
+                  data-seats="{{ t('courses.seats_left', available=available, total=course.capacity) }}"
+                  data-fee="{{ t('courses.tuition_toman', amount=course.tuition_fee) if course.tuition_fee > 0 else t('courses.free') }}">
+            {{ t('courses.quick_inspect') }}
+          </button>
+
+          {% if current_user.is_student() %}
+            {% if course.id in passed_ids %}
+              <button class="btn btn-soft btn-sm flex-grow-1 text-success" disabled>
+                <i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i>{{ t('courses.already_passed') }}
+              </button>
+            {% elif course.id in enrolled_ids %}
+              <button class="btn btn-success btn-sm flex-grow-1 rounded-3" disabled>
+                <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>{{ t('courses.already_enrolled') }}
+              </button>
+            {% elif course.id in waitlisted_positions %}
+              <button class="btn btn-soft btn-sm flex-grow-1 text-warning fw-semibold" disabled>
+                <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>{{ t('courses.waitlisted_badge', pos=waitlisted_positions[course.id]) }}
+              </button>
+            {% elif available == 0 %}
+              <form method="POST" action="{{ url_for('student.join_waitlist', course_id=course.id) }}" class="flex-grow-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-soft btn-sm w-100 text-warning fw-semibold">
+                  <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>{{ t('courses.join_waitlist') }}
+                </button>
+              </form>
+            {% else %}
+              <form method="POST" action="{{ url_for('student.register_course', course_id=course.id) }}" class="flex-grow-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-brand btn-sm w-100">
+                  <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>{{ t('courses.enroll_now') }}
+                </button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{{ render_pagination(pagination, 'student.view_courses', q=q, day=day) }}
+
+<!-- Quick-Inspect Course Detail Modal (Centered for both RTL & LTR) -->
+<div class="modal fade" id="courseInspectModal" tabindex="-1" aria-labelledby="inspectTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow-lg border">
+      <div class="modal-header border-bottom">
+        <div>
+          <span id="inspectCode" class="code-chip mb-1"></span>
+          <h5 class="modal-title fw-bold mb-0" id="inspectTitle"></h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ t('common.close') }}"></button>
+      </div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <p id="inspectDesc" class="small text-secondary mb-0"></p>
+        <div class="d-flex flex-column gap-2 small">
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between gap-2">
+            <span class="text-muted">{{ t('courses.instructor') }}</span>
+            <strong id="inspectInstructor"></strong>
+          </div>
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between gap-2">
+            <span class="text-muted">{{ t('courses.day') }} / {{ t('courses.time') }}</span>
+            <strong id="inspectSchedule" class="font-mono-code"></strong>
+          </div>
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between gap-2">
+            <span class="text-muted">{{ t('courses.credits') }}</span>
+            <strong id="inspectCredits"></strong>
+          </div>
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between gap-2">
+            <span class="text-muted">{{ t('courses.prerequisite') }}</span>
+            <strong id="inspectPrereq"></strong>
+          </div>
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between gap-2">
+            <span class="text-muted">{{ t('courses.capacity') }}</span>
+            <strong id="inspectSeats"></strong>
+          </div>
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between gap-2">
+            <span class="text-muted">{{ t('courses.tuition_fee') }}</span>
+            <strong id="inspectFee" class="text-primary"></strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top">
+        <button type="button" class="btn btn-soft btn-sm px-4" data-bs-dismiss="modal">{{ t('common.close') }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+  {{ render_empty('bi-journal-x', t('courses.empty_title'), t('courses.empty_desc')) }}
+{% endif %}
+{% endblock %}

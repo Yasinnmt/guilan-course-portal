@@ -1,9 +1,12 @@
-#app.py
+"""WSGI entry point for Guilan Course Portal."""
 
-from courseapplication import app 
+from __future__ import annotations
 
-if __name__ == '__main__':
-    app.run(debug=True)
+import os
 
+from courseapplication import create_app
 
+app = create_app(os.getenv("FLASK_CONFIG", "development"))
 
+if __name__ == "__main__":
+    app.run(debug=app.config.get("DEBUG", False))

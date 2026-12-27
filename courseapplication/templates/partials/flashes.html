@@ -1,0 +1,25 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="toast-stack" aria-live="polite" aria-atomic="true">
+      {% for category, message in messages %}
+        {% set bs_cat = 'danger' if category == 'error' else category %}
+        <div class="portal-toast toast-{{ bs_cat }}" role="alert">
+          <div class="p-3 d-flex align-items-start gap-3">
+            {% if bs_cat == 'success' %}
+              <i class="bi bi-check-circle-fill fs-5 text-success mt-1 flex-shrink-0" aria-hidden="true"></i>
+            {% elif bs_cat == 'danger' %}
+              <i class="bi bi-exclamation-octagon-fill fs-5 text-danger mt-1 flex-shrink-0" aria-hidden="true"></i>
+            {% elif bs_cat == 'warning' %}
+              <i class="bi bi-exclamation-triangle-fill fs-5 text-warning mt-1 flex-shrink-0" aria-hidden="true"></i>
+            {% else %}
+              <i class="bi bi-info-circle-fill fs-5 text-primary mt-1 flex-shrink-0" aria-hidden="true"></i>
+            {% endif %}
+            <div class="flex-grow-1 small fw-medium">{{ message }}</div>
+            <button type="button" class="btn-close btn-sm flex-shrink-0" data-toast-close aria-label="{{ t('common.close') }}"></button>
+          </div>
+          <div class="toast-progress" aria-hidden="true"></div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

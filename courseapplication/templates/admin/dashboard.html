@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin.dashboard_title') }}{% endblock %}
+{% block page_topbar_title %}{{ t('admin.dashboard_title') }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1 display-heading">{{ t('admin.dashboard_title') }}</h1>
+    <p class="text-muted small mb-0">{{ t('admin.dashboard_subtitle') }}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('admin.add_course') }}" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i><span>{{ t('admin.add_course') }}</span>
+    </a>
+    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1">
+      <i class="bi bi-person-plus" aria-hidden="true"></i><span>{{ t('nav.manage_users') }}</span>
+    </a>
+  </div>
+</div>
+
+<!-- KPI Bento Row + SVG Capacity Gauge -->
+{% set radius = 44 %}
+{% set circumference = 276.46 %}
+{% set dash_offset = circumference - (circumference * (metrics.fill_rate / 100.0)) %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="row g-3 h-100">
+      <div class="col-6">
+        <div class="kpi-tile h-100 stagger-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted fw-medium">{{ t('admin.kpi_students') }}</span>
+            <span class="kpi-badge-icon kpi-emerald" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+          </div>
+          <div class="kpi-value" data-countup="{{ metrics.total_students }}">{{ metrics.total_students }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="kpi-tile h-100 stagger-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted fw-medium">{{ t('admin.kpi_instructors') }}</span>
+            <span class="kpi-badge-icon kpi-indigo" aria-hidden="true"><i class="bi bi-person-workspace"></i></span>
+          </div>
+          <div class="kpi-value" data-countup="{{ metrics.total_instructors }}">{{ metrics.total_instructors }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="kpi-tile h-100 stagger-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted fw-medium">{{ t('admin.kpi_courses') }}</span>
+            <span class="kpi-badge-icon kpi-amber" aria-hidden="true"><i class="bi bi-journal-bookmark-fill"></i></span>
+          </div>
+          <div class="kpi-value" data-countup="{{ metrics.total_courses }}">{{ metrics.total_courses }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="kpi-tile h-100 stagger-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted fw-medium">{{ t('admin.kpi_enrollments') }}</span>
+            <span class="kpi-badge-icon kpi-rose" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+          </div>
+          <div class="kpi-value" data-countup="{{ metrics.active_enrollments }}">{{ metrics.active_enrollments }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="bento-card p-4 h-100 d-flex align-items-center justify-content-between gap-3 stagger-item">
+      <div>
+        <span class="small text-muted fw-semibold d-block mb-1">{{ t('admin.kpi_fill_rate') }}</span>
+        <div class="display-6 fw-bold mb-1 tabular-nums" data-countup="{{ metrics.fill_rate }}" data-suffix="%">{{ metrics.fill_rate }}%</div>
+        <div class="small text-secondary font-mono-code">
+          {{ metrics.active_enrollments }} / {{ metrics.total_capacity }}
+        </div>
+      </div>
+      <svg class="svg-gauge flex-shrink-0" viewBox="0 0 112 112" role="img" aria-label="{{ t('admin.kpi_fill_rate') }}: {{ metrics.fill_rate }}%">
+        <circle class="svg-gauge-track" cx="56" cy="56" r="{{ radius }}"></circle>
+        <circle class="svg-gauge-fill" cx="56" cy="56" r="{{ radius }}"
+                stroke-dasharray="{{ circumference }}"
+                stroke-dashoffset="{{ dash_offset|round(2) }}"></circle>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Bullet Charts & Recent Feed -->
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="bento-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">{{ t('admin.top_courses') }}</h2>
+        <a href="{{ url_for('admin.manage_courses') }}" class="small text-decoration-none fw-semibold">{{ t('nav.manage_courses') }}</a>
+      </div>
+
+      {% if metrics.top_courses %}
+      <div class="d-flex flex-column gap-3">
+        {% for row in metrics.top_courses %}
+        <div class="p-3 rounded-3 bg-light border">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <span class="code-chip">{{ row.course.code }}</span>
+              <span class="fw-semibold small text-truncate">{{ row.course.localized_title(current_lang) }}</span>
+            </div>
+            <span class="font-mono-code small fw-bold text-secondary flex-shrink-0">
+              {{ row.enrolled_count }}/{{ row.course.capacity }} ({{ row.fill_pct }}%)
+            </span>
+          </div>
+          <div class="bullet-track">
+            <div class="bullet-fill {{ 'bg-danger' if row.fill_pct >= 90 else ('bg-warning' if row.fill_pct >= 65 else 'bg-primary') }}"
+                 style="width: {{ row.fill_pct }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="text-muted small mb-0">{{ t('courses.empty_title') }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="bento-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">{{ t('admin.recent_enrollments') }}</h2>
+      {% if metrics.recent_enrollments %}
+      <div class="d-flex flex-column gap-2">
+        {% for enr in metrics.recent_enrollments %}
+        <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <span class="avatar-circle" style="width:32px;height:32px;font-size:.74rem;" aria-hidden="true">{{ enr.student.username[:2] }}</span>
+            <div class="min-w-0">
+              <div class="fw-semibold small text-truncate">{{ enr.student.full_name }}</div>
+              <div class="text-muted small text-truncate">{{ enr.course.code }} — {{ enr.course.localized_title(current_lang) }}</div>
+            </div>
+          </div>
+          {% if enr.receipt_ref %}
+            <span class="badge bg-white text-dark border font-mono-code flex-shrink-0">{{ enr.receipt_ref }}</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="text-muted small mb-0">{{ t('instructor.no_students_title') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
